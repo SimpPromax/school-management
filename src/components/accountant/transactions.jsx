@@ -87,7 +87,6 @@ import {
   Info,
   ExternalLink,
   FileWarning,
-  AlertCircle as WarningIcon,
   HelpCircle,
   Settings,
   Send,
@@ -111,10 +110,11 @@ import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import axios from 'axios';
 import { useAuth } from '../../contexts/AuthContext';
+import SearchableStudentSelect from './SearchableStudentSelect'; // Import the new component
 
 const MySwal = withReactContent(Swal);
 
-// SweetAlert2 configuration
+// SweetAlert2 configuration with mobile optimization
 const showModalWithLockedBackground = (options) => {
   document.body.style.overflow = 'hidden';
   document.body.style.paddingRight = '15px';
@@ -126,8 +126,8 @@ const showModalWithLockedBackground = (options) => {
     if (originalCloseHandler) originalCloseHandler();
   };
   
-  // Set default width for all modals
-  options.width = options.width || 800; // Increased default width
+  // Responsive modal width
+  options.width = window.innerWidth < 640 ? '95%' : (options.width || 800);
   
   return MySwal.fire(options);
 };
@@ -135,78 +135,72 @@ const showModalWithLockedBackground = (options) => {
 // Helper function to create centered content with proper spacing
 const createCenteredContent = (content, isHtml = false) => {
   if (isHtml && typeof content === 'string') {
-    // For HTML content, wrap in centered container
     return `
-      <div class="text-center max-w-3xl mx-auto">
+      <div class="text-center max-w-full sm:max-w-3xl mx-auto px-2 sm:px-4">
         ${content}
       </div>
     `;
   }
   
-  // For React components
   return (
-    <div className="text-center max-w-3xl mx-auto">
+    <div className="text-center max-w-full sm:max-w-3xl mx-auto px-2 sm:px-4">
       {content}
     </div>
   );
 };
 
 const showSuccessAlert = (title, htmlContent) => {
-  // Create a temporary div to check if content is HTML
   const tempDiv = document.createElement('div');
   tempDiv.innerHTML = htmlContent;
   const hasTags = tempDiv.children.length > 0 || tempDiv.childNodes.length > 1;
   
   return showModalWithLockedBackground({
-    title: <div className="flex items-center gap-2 justify-center">
-      <CheckCircle className="w-6 h-6 text-emerald-600" />
-      <span>{title}</span>
+    title: <div className="flex items-center gap-1 sm:gap-2 justify-center">
+      <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600" />
+      <span className="text-sm sm:text-base">{title}</span>
     </div>,
     html: hasTags ? `
-      <div class="text-center max-w-3xl mx-auto">
+      <div class="text-center max-w-full sm:max-w-3xl mx-auto px-2 sm:px-4">
         ${htmlContent}
       </div>
-    ` : `<p class="text-gray-700 text-center">${htmlContent}</p>`,
+    ` : `<p class="text-gray-700 text-center text-sm sm:text-base">${htmlContent}</p>`,
     icon: 'success',
     confirmButtonText: 'OK',
     confirmButtonColor: '#10b981',
     showCloseButton: true,
-    width: 700,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold flex items-center gap-2 justify-center',
-      confirmButton: 'px-6 py-3 rounded-lg font-medium mx-auto block',
+      popup: 'rounded-xl sm:rounded-2xl border border-gray-200 shadow-xl m-2 sm:m-4',
+      title: 'text-base sm:text-lg font-bold flex items-center gap-2 justify-center',
+      confirmButton: 'px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium mx-auto block text-sm sm:text-base',
       htmlContainer: 'text-center'
     }
   });
 };
 
 const showWarningAlert = (title, htmlContent, actionButton = null) => {
-  // Create a temporary div to check if content is HTML
   const tempDiv = document.createElement('div');
   tempDiv.innerHTML = htmlContent;
   const hasTags = tempDiv.children.length > 0 || tempDiv.childNodes.length > 1;
   
   return showModalWithLockedBackground({
-    title: <div className="flex items-center gap-2 justify-center">
-      <AlertTriangle className="w-6 h-6 text-amber-600" />
-      <span>{title}</span>
+    title: <div className="flex items-center gap-1 sm:gap-2 justify-center">
+      <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-amber-600" />
+      <span className="text-sm sm:text-base">{title}</span>
     </div>,
     html: hasTags ? `
-      <div class="text-center max-w-4xl mx-auto">
+      <div class="text-center max-w-full sm:max-w-4xl mx-auto px-2 sm:px-4">
         ${htmlContent}
       </div>
-    ` : `<p class="text-gray-700 text-center">${htmlContent}</p>`,
+    ` : `<p class="text-gray-700 text-center text-sm sm:text-base">${htmlContent}</p>`,
     icon: 'warning',
     confirmButtonColor: actionButton?.color || '#f59e0b',
     cancelButtonColor: '#6b7280',
     showCloseButton: true,
-    width: 800, // Wider for warning alerts
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold flex items-center gap-2 justify-center',
-      confirmButton: 'px-6 py-3 rounded-lg font-medium',
-      cancelButton: 'px-6 py-3 rounded-lg font-medium',
+      popup: 'rounded-xl sm:rounded-2xl border border-gray-200 shadow-xl m-2 sm:m-4',
+      title: 'text-base sm:text-lg font-bold flex items-center gap-2 justify-center',
+      confirmButton: 'px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium text-sm sm:text-base',
+      cancelButton: 'px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium text-sm sm:text-base',
       htmlContainer: 'text-center'
     },
     showConfirmButton: !actionButton,
@@ -218,20 +212,19 @@ const showWarningAlert = (title, htmlContent, actionButton = null) => {
 
 const showErrorAlert = (title, message) => {
   return showModalWithLockedBackground({
-    title: <div className="flex items-center gap-2 justify-center">
-      <XCircle className="w-6 h-6 text-rose-600" />
-      <span>{title}</span>
+    title: <div className="flex items-center gap-1 sm:gap-2 justify-center">
+      <XCircle className="w-5 h-5 sm:w-6 sm:h-6 text-rose-600" />
+      <span className="text-sm sm:text-base">{title}</span>
     </div>,
-    html: `<p class="text-gray-700 text-center max-w-2xl mx-auto">${message}</p>`,
+    html: `<p class="text-gray-700 text-center text-sm sm:text-base max-w-full sm:max-w-2xl mx-auto">${message}</p>`,
     icon: 'error',
     confirmButtonText: 'Try Again',
     confirmButtonColor: '#ef4444',
     showCloseButton: true,
-    width: 600,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold flex items-center gap-2 justify-center',
-      confirmButton: 'px-6 py-3 rounded-lg font-medium mx-auto',
+      popup: 'rounded-xl sm:rounded-2xl border border-gray-200 shadow-xl m-2 sm:m-4',
+      title: 'text-base sm:text-lg font-bold flex items-center gap-2 justify-center',
+      confirmButton: 'px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium mx-auto text-sm sm:text-base',
       htmlContainer: 'text-center'
     }
   });
@@ -239,11 +232,11 @@ const showErrorAlert = (title, message) => {
 
 const showConfirmDialog = (title, message, confirmText, cancelText) => {
   return showModalWithLockedBackground({
-    title: <div className="flex items-center gap-2 justify-center">
-      <AlertCircle className="w-6 h-6 text-gray-900" />
-      <span>{title}</span>
+    title: <div className="flex items-center gap-1 sm:gap-2 justify-center">
+      <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6 text-gray-900" />
+      <span className="text-sm sm:text-base">{title}</span>
     </div>,
-    html: `<p class="text-gray-700 text-center max-w-2xl mx-auto">${message}</p>`,
+    html: `<p class="text-gray-700 text-center text-sm sm:text-base max-w-full sm:max-w-2xl mx-auto">${message}</p>`,
     icon: 'question',
     showCancelButton: true,
     confirmButtonText: confirmText,
@@ -251,47 +244,46 @@ const showConfirmDialog = (title, message, confirmText, cancelText) => {
     confirmButtonColor: '#3b82f6',
     cancelButtonColor: '#6b7280',
     reverseButtons: true,
-    width: 650,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold flex items-center gap-2 justify-center',
-      confirmButton: 'px-6 py-3 rounded-lg font-medium',
-      cancelButton: 'px-6 py-3 rounded-lg font-medium',
+      popup: 'rounded-xl sm:rounded-2xl border border-gray-200 shadow-xl m-2 sm:m-4',
+      title: 'text-base sm:text-lg font-bold flex items-center gap-2 justify-center',
+      confirmButton: 'px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium text-sm sm:text-base',
+      cancelButton: 'px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium text-sm sm:text-base',
       htmlContainer: 'text-center'
     }
   });
 };
 
-// Show duplicate details modal
+// Show duplicate details modal - mobile optimized
 const showDuplicateDetailsModal = (duplicateRefs, totalDuplicates) => {
   return showModalWithLockedBackground({
-    title: <div className="flex items-center gap-2 justify-center">
-      <AlertTriangleIcon className="w-6 h-6 text-amber-600" />
-      <span>Duplicate Transactions ({totalDuplicates})</span>
+    title: <div className="flex items-center gap-1 sm:gap-2 justify-center">
+      <AlertTriangleIcon className="w-5 h-5 sm:w-6 sm:h-6 text-amber-600" />
+      <span className="text-sm sm:text-base">Duplicate Transactions ({totalDuplicates})</span>
     </div>,
     html: `
-      <div class="text-center max-w-5xl mx-auto">
-        <div class="space-y-4">
-          <p class="text-gray-700">
+      <div class="text-center max-w-full px-2 sm:px-4">
+        <div class="space-y-3 sm:space-y-4">
+          <p class="text-xs sm:text-sm text-gray-700">
             The following transaction reference numbers already exist in the database and were skipped:
           </p>
           
-          <div class="bg-gray-50 rounded-lg p-4 max-h-64 overflow-y-auto">
-            <div class="space-y-2">
-              ${duplicateRefs.map((ref, index) => `
-                <div class="flex items-center gap-2 p-2 bg-white rounded border border-gray-200 justify-between">
-                  <div class="flex items-center gap-2">
-                    <div class="w-2 h-2 bg-amber-500 rounded-full shrink-0"></div>
-                    <code class="text-sm font-mono text-gray-800 truncate">
+          <div class="bg-gray-50 rounded-lg p-2 sm:p-4 max-h-48 sm:max-h-64 overflow-y-auto">
+            <div class="space-y-1 sm:space-y-2">
+              ${duplicateRefs.slice(0, 10).map((ref, index) => `
+                <div class="flex items-center gap-2 p-1.5 sm:p-2 bg-white rounded border border-gray-200 justify-between">
+                  <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+                    <div class="w-1.5 h-1.5 bg-amber-500 rounded-full shrink-0"></div>
+                    <code class="text-[10px] sm:text-xs font-mono text-gray-800 truncate">
                       ${ref}
                     </code>
                   </div>
                   <button
-                    class="copy-btn p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded"
+                    class="copy-btn p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded shrink-0"
                     data-ref="${ref}"
                     title="Copy reference"
                   >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                     </svg>
                   </button>
@@ -300,36 +292,33 @@ const showDuplicateDetailsModal = (duplicateRefs, totalDuplicates) => {
             </div>
           </div>
           
-          <div class="p-3 bg-blue-50 rounded-lg border border-blue-200 text-left">
-            <div class="flex items-start gap-2">
-              <svg class="w-4 h-4 text-blue-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="p-2 sm:p-3 bg-blue-50 rounded-lg border border-blue-200 text-left">
+            <div class="flex items-start gap-1.5 sm:gap-2">
+              <svg class="w-3 h-3 sm:w-4 sm:h-4 text-blue-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <div class="flex-1">
-                <p class="text-sm font-medium text-blue-800 mb-1">Why are duplicates skipped?</p>
-                <p class="text-xs text-blue-700">
-                  Each transaction reference must be unique in the database. 
-                  Duplicate transactions are automatically skipped to maintain data integrity.
+                <p class="text-xs sm:text-sm font-medium text-blue-800 mb-0.5 sm:mb-1">Why are duplicates skipped?</p>
+                <p class="text-[10px] sm:text-xs text-blue-700">
+                  Each transaction reference must be unique in the database.
                 </p>
               </div>
             </div>
           </div>
           
           ${totalDuplicates > 10 ? `
-            <p class="text-sm text-gray-500">
+            <p class="text-[10px] sm:text-xs text-gray-500">
               Showing 10 of ${totalDuplicates} duplicate references
             </p>
           ` : ''}
         </div>
       </div>
     `,
-    width: 900, // Much wider for tabular data
     showConfirmButton: true,
     confirmButtonText: 'Got it',
     confirmButtonColor: '#3b82f6',
     showCloseButton: true,
     didOpen: () => {
-      // Add click handlers for copy buttons
       document.querySelectorAll('.copy-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const ref = e.currentTarget.getAttribute('data-ref');
@@ -345,35 +334,34 @@ const showDuplicateDetailsModal = (duplicateRefs, totalDuplicates) => {
       });
     },
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold flex items-center gap-2 justify-center',
+      popup: 'rounded-xl sm:rounded-2xl border border-gray-200 shadow-xl m-2 sm:m-4',
+      title: 'text-sm sm:text-lg font-bold flex items-center gap-2 justify-center',
       htmlContainer: 'text-center'
     }
   });
 };
 
-// Special modal for tabular data
+// Special modal for tabular data - mobile optimized
 const showTableModal = (title, tableContent, width = 1000) => {
   return showModalWithLockedBackground({
-    title: <div className="flex items-center gap-2 justify-center">
-      <FileSpreadsheet className="w-6 h-6 text-blue-600" />
-      <span>{title}</span>
+    title: <div className="flex items-center gap-1 sm:gap-2 justify-center">
+      <FileSpreadsheet className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
+      <span className="text-sm sm:text-base">{title}</span>
     </div>,
     html: `
-      <div class="text-center max-w-full">
+      <div class="text-center max-w-full px-0">
         <div class="overflow-x-auto">
           ${tableContent}
         </div>
       </div>
     `,
-    width: width,
     showConfirmButton: false,
     showCloseButton: true,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl max-w-90vw',
-      title: 'text-lg font-bold flex items-center gap-2 justify-center',
+      popup: 'rounded-xl sm:rounded-2xl border border-gray-200 shadow-xl m-2 sm:m-4',
+      title: 'text-sm sm:text-lg font-bold flex items-center gap-2 justify-center',
       htmlContainer: 'text-center p-0',
-      closeButton: 'top-4 right-4'
+      closeButton: 'top-2 sm:top-4 right-2 sm:right-4'
     }
   });
 };
@@ -397,14 +385,12 @@ const extractIssueInfo = (transaction) => {
   let issueMessage = null;
   let issueType = 'UNMATCHED';
   
-  // Check for duplicate markers
   if (notes.includes('[DUPLICATE SKIPPED]') || 
       notes.includes('Duplicate in database') ||
       notes.includes('Already exists in database')) {
     issueType = 'DUPLICATE';
     issueMessage = 'Duplicate transaction - Already exists in database';
   }
-  // Check for validation issue patterns
   else if (notes.match(/\[VALIDATION ISSUE:\s*(.*?)\]/)) {
     const bracketMatch = notes.match(/\[VALIDATION ISSUE:\s*(.*?)\]/);
     issueMessage = bracketMatch[1];
@@ -434,7 +420,6 @@ const extractIssueInfo = (transaction) => {
     };
   }
   
-  // Determine issue type based on message
   const messageLower = issueMessage.toLowerCase();
   
   if (issueType === 'DUPLICATE') {
@@ -458,7 +443,6 @@ const extractIssueInfo = (transaction) => {
     issueType = 'FORMAT';
   }
   
-  // Get color and icon based on issue type
   const getIssueConfig = (type) => {
     const config = {
       DUPLICATE: { color: 'gray', icon: DatabaseIcon, label: 'Duplicate' },
@@ -482,23 +466,23 @@ const extractIssueInfo = (transaction) => {
   };
 };
 
-// Component to display transaction with issues
+// Component to display transaction with issues - mobile optimized
 const TransactionWithIssue = ({ transaction }) => {
   const issueInfo = extractIssueInfo(transaction);
   
   if (!issueInfo.hasIssue) {
     return (
-      <div className="space-y-2">
-        <div className="flex items-center gap-3">
-          <FileText className="w-5 h-5 text-blue-500 mt-0.5 shrink-0" />
+      <div className="space-y-1 sm:space-y-2">
+        <div className="flex items-start gap-2 sm:gap-3">
+          <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500 mt-0.5 shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-900 truncate">
+            <p className="text-xs sm:text-sm font-medium text-gray-900 wrap-break-word">
               {issueInfo.originalDescription || 'No description'}
             </p>
             {transaction.notes && !transaction.notes.includes('[VALIDATION ISSUE:') && 
              !transaction.notes.includes('validation issue') && 
              !transaction.notes.includes('validation failed') && (
-              <p className="text-xs text-gray-500 mt-1">{transaction.notes}</p>
+              <p className="text-[10px] sm:text-xs text-gray-500 mt-0.5 sm:mt-1 wrap-break-word">{transaction.notes}</p>
             )}
           </div>
         </div>
@@ -515,27 +499,27 @@ const TransactionWithIssue = ({ transaction }) => {
   };
   
   return (
-    <div className="space-y-3">
+    <div className="space-y-2 sm:space-y-3">
       {/* Original Description */}
-      <div className="flex items-start gap-3">
-        <FileText className="w-5 h-5 text-gray-500 mt-0.5 shrink-0" />
+      <div className="flex items-start gap-2 sm:gap-3">
+        <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 mt-0.5 shrink-0" />
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-gray-900">
+          <p className="text-xs sm:text-sm font-medium text-gray-900 wrap-break-word">
             {originalDescription || 'No original description'}
           </p>
         </div>
       </div>
       
       {/* Issue Details from Notes */}
-      <div className={`p-3 rounded-lg border ${colorClasses[color]}`}>
-        <div className="flex items-start gap-3">
-          <div className={`p-1.5 rounded-md bg-white border ${
+      <div className={`p-2 sm:p-3 rounded-lg border ${colorClasses[color]}`}>
+        <div className="flex items-start gap-2 sm:gap-3">
+          <div className={`p-1 sm:p-1.5 rounded-md bg-white border ${
             color === 'gray' ? 'border-gray-300' :
             color === 'rose' ? 'border-rose-300' :
             color === 'amber' ? 'border-amber-300' :
             'border-purple-300'
-          }`}>
-            <Icon className={`w-4 h-4 ${
+          } shrink-0`}>
+            <Icon className={`w-3 h-3 sm:w-4 sm:h-4 ${
               color === 'gray' ? 'text-gray-600' :
               color === 'rose' ? 'text-rose-600' :
               color === 'amber' ? 'text-amber-600' :
@@ -543,8 +527,8 @@ const TransactionWithIssue = ({ transaction }) => {
             }`} />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+            <div className="flex flex-wrap items-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
+              <span className={`text-[10px] sm:text-xs font-semibold px-1.5 sm:px-2 py-0.5 rounded-full ${
                 color === 'gray' ? 'bg-gray-100 text-gray-800' :
                 color === 'rose' ? 'bg-rose-100 text-rose-800' :
                 color === 'amber' ? 'bg-amber-100 text-amber-800' :
@@ -553,15 +537,15 @@ const TransactionWithIssue = ({ transaction }) => {
                 {label}
               </span>
               {issueInfo.issueType === 'INVALID' && (
-                <span className="text-xs font-medium text-rose-800">⚠️ Requires Fixing</span>
+                <span className="text-[10px] sm:text-xs font-medium text-rose-800">⚠️ Requires Fixing</span>
               )}
               {issueInfo.issueType === 'DUPLICATE' && (
-                <span className="text-xs font-medium text-gray-800">⛔ Already Exists</span>
+                <span className="text-[10px] sm:text-xs font-medium text-gray-800">⛔ Already Exists</span>
               )}
             </div>
-            <p className="text-sm font-medium">{issueMessage}</p>
+            <p className="text-xs sm:text-sm font-medium wrap-break-word">{issueMessage}</p>
             {transaction.notes && issueMessage !== transaction.notes && (
-              <p className="text-xs mt-1 opacity-75">Full notes: {transaction.notes}</p>
+              <p className="text-[10px] sm:text-xs mt-0.5 sm:mt-1 opacity-75 wrap-break-word">Full notes: {transaction.notes}</p>
             )}
           </div>
         </div>
@@ -570,7 +554,7 @@ const TransactionWithIssue = ({ transaction }) => {
   );
 };
 
-// Issue type badge component
+// Issue type badge component - mobile optimized
 const IssueTypeBadge = ({ issueType }) => {
   const config = {
     DUPLICATE: {
@@ -598,14 +582,14 @@ const IssueTypeBadge = ({ issueType }) => {
   const { label, color, icon: Icon } = config[issueType] || config.UNMATCHED;
   
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${color}`}>
-      <Icon className="w-3 h-3" />
+    <span className={`inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium ${color}`}>
+      <Icon className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
       {label}
     </span>
   );
 };
 
-// Helper function to show SweetAlert2 file upload modal
+// Mobile-optimized file upload modal
 const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplete) => {
   let selectedFile = null;
   let validationData = null;
@@ -615,8 +599,8 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
   let validCount = 0;
 
   const FileUploadView = () => (
-    <div className="space-y-6">
-      <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-300 transition-colors bg-gray-50/50">
+    <div className="space-y-4 sm:space-y-6 px-2 sm:px-4">
+      <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 sm:p-8 text-center hover:border-blue-300 transition-colors bg-gray-50/50">
         <input
           type="file"
           id="file-upload-input"
@@ -632,17 +616,17 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
         />
         <label htmlFor="file-upload-input" className="cursor-pointer">
           <div className="flex flex-col items-center">
-            <div className="p-4 bg-blue-50 rounded-full mb-4">
-              <UploadCloud className="w-12 h-12 text-blue-500" />
+            <div className="p-2 sm:p-4 bg-blue-50 rounded-full mb-2 sm:mb-4">
+              <UploadCloud className="w-8 h-8 sm:w-12 sm:h-12 text-blue-500" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-2 text-center">
+            <h3 className="text-sm sm:text-lg font-semibold text-gray-800 mb-1 sm:mb-2 text-center">
               {selectedFile ? 'File Selected' : 'Drag & Drop or Click to Upload'}
             </h3>
-            <p className="text-gray-600 mb-4 text-center">
+            <p className="text-xs sm:text-sm text-gray-600 mb-2 sm:mb-4 text-center">
               {selectedFile ? selectedFile.name : 'Supports CSV, Excel, JSON files up to 10MB'}
             </p>
             {!selectedFile && (
-              <div className="px-6 py-3 bg-blue-500 text-white rounded-lg font-medium mx-auto">
+              <div className="px-4 sm:px-6 py-2 sm:py-3 bg-blue-500 text-white rounded-lg font-medium mx-auto text-sm sm:text-base">
                 Browse Files
               </div>
             )}
@@ -651,23 +635,21 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
       </div>
 
       {previewData && (
-        <div className="space-y-4">
-          <h4 className="font-semibold text-gray-900 text-center">File Preview</h4>
-          <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                {getFileIcon(selectedFile.name)}
-                <div>
-                  <h5 className="font-medium text-gray-800">{selectedFile.name}</h5>
-                  <p className="text-sm text-gray-600 text-center">
-                    {(selectedFile.size / 1024).toFixed(2)} KB • {previewData.rowCount} records
-                  </p>
-                </div>
+        <div className="space-y-3 sm:space-y-4">
+          <h4 className="font-semibold text-gray-900 text-center text-sm sm:text-base">File Preview</h4>
+          <div className="bg-gray-50 rounded-lg p-3 sm:p-4 border border-gray-200">
+            <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+              {getFileIcon(selectedFile.name)}
+              <div className="flex-1 min-w-0">
+                <h5 className="font-medium text-gray-800 text-sm sm:text-base truncate">{selectedFile.name}</h5>
+                <p className="text-xs sm:text-sm text-gray-600">
+                  {(selectedFile.size / 1024).toFixed(2)} KB • {previewData.rowCount} records
+                </p>
               </div>
             </div>
-            <div className="mt-3">
-              <div className="bg-white rounded border border-gray-300 p-3 max-h-60 overflow-y-auto">
-                <pre className="text-sm text-gray-700 font-mono whitespace-pre-wrap text-center">
+            <div className="mt-2 sm:mt-3">
+              <div className="bg-white rounded border border-gray-300 p-2 sm:p-3 max-h-40 sm:max-h-60 overflow-y-auto">
+                <pre className="text-[10px] sm:text-xs text-gray-700 font-mono whitespace-pre-wrap wrap-break-word">
                   {previewData.content}
                 </pre>
               </div>
@@ -686,7 +668,6 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
       result.status === 'INVALID' || result.status === 'UNMATCHED'
     );
 
-    // Count different issue types
     const issueCounts = invalidResults.reduce((acc, result) => {
       let issueType = 'UNMATCHED';
       const message = result.validationMessage?.toLowerCase() || '';
@@ -702,50 +683,47 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
     }, {});
 
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900 text-center">Validation Results</h3>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-gray-700 text-center">
-              {validCount} valid • {invalidCount} with issues
+      <div className="space-y-4 sm:space-y-6 px-2 sm:px-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+          <h3 className="text-sm sm:text-lg font-semibold text-gray-900">Validation Results</h3>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span className="text-xs sm:text-sm font-medium text-gray-700">
+              {validCount} valid • {invalidCount} issues
             </span>
             {invalidCount > 0 && (
-              <span className="px-2 py-1 bg-amber-100 text-amber-800 rounded-full text-xs">
+              <span className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-amber-100 text-amber-800 rounded-full text-[10px] sm:text-xs">
                 ⚠️ {invalidCount} Issues
               </span>
             )}
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-            <p className="text-xs text-emerald-700 text-center">Valid Transactions</p>
-            <p className="text-2xl font-bold text-emerald-800 text-center">{validCount}</p>
-            <p className="text-xs text-emerald-600 text-center">
+        {/* Stats Grid - 2 columns on mobile */}
+        <div className="grid grid-cols-2 gap-2 sm:gap-4">
+          <div className="p-2 sm:p-3 bg-emerald-50 rounded-lg border border-emerald-200">
+            <p className="text-[10px] sm:text-xs text-emerald-700 text-center">Valid Transactions</p>
+            <p className="text-lg sm:text-2xl font-bold text-emerald-800 text-center">{validCount}</p>
+            <p className="text-[8px] sm:text-xs text-emerald-600 text-center">
               {invalidCount === 0 ? 'Ready to import' : 'Will be auto-matched'}
             </p>
           </div>
-          <div className="p-3 bg-amber-50 rounded-lg border border-amber-200">
-            <p className="text-xs text-amber-700 text-center">Transactions with Issues</p>
-            <p className="text-2xl font-bold text-amber-800 text-center">{invalidCount}</p>
-            <p className="text-xs text-amber-600 text-center">
+          <div className="p-2 sm:p-3 bg-amber-50 rounded-lg border border-amber-200">
+            <p className="text-[10px] sm:text-xs text-amber-700 text-center">Transactions with Issues</p>
+            <p className="text-lg sm:text-2xl font-bold text-amber-800 text-center">{invalidCount}</p>
+            <p className="text-[8px] sm:text-xs text-amber-600 text-center">
               {invalidCount === 0 ? 'No issues found' : 'Will appear in Unmatched tab'}
             </p>
           </div>
         </div>
 
         {/* Duplicate warning */}
-        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <div className="flex items-start gap-3">
-            <DatabaseIcon className="w-5 h-5 text-blue-600 mt-0.5" />
-            <div>
-              <h5 className="font-semibold text-blue-800 mb-1 text-center">
-                Duplicate Protection Enabled
-              </h5>
-              <p className="text-sm text-blue-700 text-center">
-                Any transactions that already exist in the database will be automatically skipped.
-                Only unique transactions will be imported.
+        <div className="p-2 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <div className="flex items-start gap-2 sm:gap-3">
+            <DatabaseIcon className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 mt-0.5 shrink-0" />
+            <div className="flex-1">
+              <h5 className="font-semibold text-blue-800 mb-0.5 sm:mb-1 text-sm sm:text-base">Duplicate Protection Enabled</h5>
+              <p className="text-[10px] sm:text-xs text-blue-700">
+                Any duplicate transactions will be automatically skipped.
               </p>
             </div>
           </div>
@@ -753,16 +731,13 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
 
         {/* Success message when no issues */}
         {invalidCount === 0 && (
-          <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
-            <div className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-emerald-600 mt-0.5 shrink-0" />
-              <div>
-                <h5 className="font-semibold text-emerald-800 mb-1 text-center">
-                  Validation Successful! ✅
-                </h5>
-                <p className="text-sm text-emerald-700 text-center">
+          <div className="p-2 sm:p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
+            <div className="flex items-start gap-2 sm:gap-3">
+              <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 mt-0.5 shrink-0" />
+              <div className="flex-1">
+                <h5 className="font-semibold text-emerald-800 mb-0.5 sm:mb-1 text-sm sm:text-base">Validation Successful! ✅</h5>
+                <p className="text-[10px] sm:text-xs text-emerald-700">
                   All {validCount} transactions are valid and ready to import.
-                  Duplicates will be automatically skipped.
                 </p>
               </div>
             </div>
@@ -771,101 +746,87 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
 
         {/* Issues List - Show when there are issues */}
         {invalidCount > 0 && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h4 className="font-semibold text-gray-900 text-center">
-                Issues Found ({invalidResults.length})
-              </h4>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-500 text-center">
-                  These will appear in the Unmatched tab
-                </span>
-              </div>
+          <div className="space-y-3 sm:space-y-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+              <h4 className="font-semibold text-gray-900 text-sm sm:text-base">Issues Found ({invalidResults.length})</h4>
+              <span className="text-[10px] sm:text-xs text-gray-500">These will appear in Unmatched tab</span>
             </div>
             
-            {/* Issue breakdown */}
+            {/* Issue breakdown - 3 columns on mobile */}
             {Object.keys(issueCounts).length > 0 && (
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-1 sm:gap-3">
                 {Object.entries(issueCounts).map(([type, count]) => (
-                  <div key={type} className={`p-3 rounded-lg border ${
+                  <div key={type} className={`p-1.5 sm:p-3 rounded-lg border ${
                     type === 'INVALID' ? 'bg-rose-50 border-rose-200' :
                     type === 'FORMAT' ? 'bg-purple-50 border-purple-200' :
                     'bg-amber-50 border-amber-200'
                   }`}>
-                    <p className="text-xs font-medium mb-1 text-center">
+                    <p className="text-[8px] sm:text-xs font-medium mb-0.5 sm:mb-1 text-center">
                       {type === 'INVALID' ? 'Invalid' :
-                       type === 'FORMAT' ? 'Format Issues' :
+                       type === 'FORMAT' ? 'Format' :
                        'Unmatched'}
                     </p>
-                    <p className="text-xl font-bold text-center">{count}</p>
+                    <p className="text-xs sm:text-xl font-bold text-center">{count}</p>
                   </div>
                 ))}
               </div>
             )}
             
-            {/* Warning banner when issues exist */}
-            <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-              <div className="flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
-                <div>
-                  <h5 className="font-semibold text-amber-800 mb-1 text-center">
+            {/* Warning banner */}
+            <div className="p-2 sm:p-4 bg-amber-50 border border-amber-200 rounded-lg">
+              <div className="flex items-start gap-2 sm:gap-3">
+                <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 mt-0.5 shrink-0" />
+                <div className="flex-1">
+                  <h5 className="font-semibold text-amber-800 mb-0.5 sm:mb-1 text-sm sm:text-base">
                     {invalidCount} Transaction{invalidCount !== 1 ? 's' : ''} Have Issues
                   </h5>
-                  <p className="text-sm text-amber-700 text-center">
-                    These transactions will be imported but marked as UNVERIFIED.
-                    The issues will be added to their description for easy reference.
-                    You can find and fix them in the <strong>Unmatched tab</strong> after import.
+                  <p className="text-[10px] sm:text-xs text-amber-700">
+                    These will appear in the <strong>Unmatched tab</strong> after import.
                   </p>
                 </div>
               </div>
             </div>
             
-            {/* Quick preview of issues */}
+            {/* Quick preview of issues - scrollable on mobile */}
             <div className="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
-              <div className="p-3 bg-gray-100 border-b border-gray-200">
-                <h5 className="font-medium text-gray-900 text-center">Quick Preview of Issues:</h5>
+              <div className="p-2 sm:p-3 bg-gray-100 border-b border-gray-200">
+                <h5 className="font-medium text-gray-900 text-xs sm:text-sm">Quick Preview of Issues:</h5>
               </div>
-              <div className="max-h-48 overflow-y-auto">
-                <table className="w-full">
-                  <tbody className="divide-y divide-gray-200">
-                    {invalidResults.slice(0, 5).map((result, index) => {
-                      let issueType = 'UNMATCHED';
-                      const message = result.validationMessage?.toLowerCase() || '';
-                      if (message.includes('missing') || message.includes('invalid') || message.includes('required')) {
-                        issueType = 'INVALID';
-                      } else if (message.includes('format') || message.includes('date')) {
-                        issueType = 'FORMAT';
-                      }
-                      
-                      return (
-                        <tr key={index} className="hover:bg-gray-100">
-                          <td className="px-3 py-2 text-xs font-mono text-center">#{index + 1}</td>
-                          <td className="px-3 py-2 text-center">
-                            <code className="text-xs font-mono bg-gray-200 px-1.5 py-0.5 rounded">
-                              {result.bankReference || 'N/A'}
-                            </code>
-                          </td>
-                          <td className="px-3 py-2 text-center">
-                            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                              issueType === 'INVALID' 
-                                ? 'bg-rose-100 text-rose-800'
-                                : issueType === 'FORMAT'
-                                ? 'bg-purple-100 text-purple-800'
-                                : 'bg-amber-100 text-amber-800'
-                            }`}>
-                              {issueType}
-                            </span>
-                          </td>
-                          <td className="px-3 py-2 text-xs truncate max-w-xs text-center">
-                            {result.validationMessage}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <div className="max-h-32 sm:max-h-48 overflow-y-auto">
+                <div className="divide-y divide-gray-200">
+                  {invalidResults.slice(0, 5).map((result, index) => {
+                    let issueType = 'UNMATCHED';
+                    const message = result.validationMessage?.toLowerCase() || '';
+                    if (message.includes('missing') || message.includes('invalid') || message.includes('required')) {
+                      issueType = 'INVALID';
+                    } else if (message.includes('format') || message.includes('date')) {
+                      issueType = 'FORMAT';
+                    }
+                    
+                    return (
+                      <div key={index} className="p-2 sm:p-3 hover:bg-gray-100">
+                        <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+                          <span className="text-[8px] sm:text-xs font-mono text-gray-500">#{index + 1}</span>
+                          <code className="text-[8px] sm:text-xs font-mono bg-gray-200 px-1 py-0.5 rounded">
+                            {result.bankReference || 'N/A'}
+                          </code>
+                          <span className={`px-1 sm:px-2 py-0.5 rounded-full text-[8px] sm:text-xs font-medium ${
+                            issueType === 'INVALID' 
+                              ? 'bg-rose-100 text-rose-800'
+                              : issueType === 'FORMAT'
+                              ? 'bg-purple-100 text-purple-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}>
+                            {issueType}
+                          </span>
+                        </div>
+                        <p className="text-[8px] sm:text-xs mt-1 text-gray-600 wrap-break-word">{result.validationMessage}</p>
+                      </div>
+                    );
+                  })}
+                </div>
                 {invalidResults.length > 5 && (
-                  <div className="p-2 text-center text-xs text-gray-500">
+                  <div className="p-2 text-center text-[8px] sm:text-xs text-gray-500">
                     Showing 5 of {invalidResults.length} issues
                   </div>
                 )}
@@ -881,7 +842,6 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
     selectedFile = file;
     previewData = null;
     
-    // Generate preview
     if (file.type === 'application/json') {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -889,14 +849,14 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
           const jsonContent = JSON.parse(e.target.result);
           previewData = {
             type: 'json',
-            content: JSON.stringify(jsonContent, null, 2).substring(0, 1000) + '...',
+            content: JSON.stringify(jsonContent, null, 2).substring(0, 500) + '...',
             rowCount: Array.isArray(jsonContent) ? jsonContent.length : 1
           };
           updateModal();
         } catch (error) {
           previewData = {
             type: 'text',
-            content: 'Unable to parse JSON. Raw preview: ' + e.target.result.substring(0, 1000) + '...',
+            content: 'Unable to parse JSON. Raw preview: ' + e.target.result.substring(0, 500) + '...',
             rowCount: 1
           };
           updateModal();
@@ -909,7 +869,7 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
         const lines = e.target.result.split('\n');
         previewData = {
           type: 'csv',
-          content: lines.slice(0, 10).join('\n'),
+          content: lines.slice(0, 5).join('\n'),
           rowCount: Math.max(0, lines.length - 1)
         };
         updateModal();
@@ -933,10 +893,10 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
   };
 
   const getFileIcon = (fileName) => {
-    if (fileName?.endsWith('.csv')) return <CSVIcon className="w-8 h-8 text-emerald-600" />;
-    if (fileName?.endsWith('.xlsx') || fileName?.endsWith('.xls')) return <ExcelIcon className="w-8 h-8 text-green-600" />;
-    if (fileName?.endsWith('.json')) return <FileText className="w-8 h-8 text-amber-600" />;
-    return <File className="w-8 h-8 text-blue-600" />;
+    if (fileName?.endsWith('.csv')) return <CSVIcon className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-600" />;
+    if (fileName?.endsWith('.xlsx') || fileName?.endsWith('.xls')) return <ExcelIcon className="w-6 h-6 sm:w-8 sm:h-8 text-green-600" />;
+    if (fileName?.endsWith('.json')) return <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-amber-600" />;
+    return <File className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" />;
   };
 
   const updateModal = () => {
@@ -955,9 +915,9 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
   };
 
   return showModalWithLockedBackground({
-    title: <div className="flex items-center gap-2 justify-center">
-      <Upload className="w-6 h-6 text-blue-600" />
-      <span>{showValidationResults ? 'Import Validation' : 'Import Bank Statement'}</span>
+    title: <div className="flex items-center gap-1 sm:gap-2 justify-center">
+      <Upload className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
+      <span className="text-sm sm:text-base">{showValidationResults ? 'Import Validation' : 'Import Bank Statement'}</span>
     </div>,
     html: showValidationResults ? <ValidationResultsView /> : <FileUploadView />,
     showCancelButton: true,
@@ -970,15 +930,14 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
       ? (invalidCount === 0 ? '#10b981' : '#f59e0b')
       : '#3b82f6',
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl w-full max-w-4xl',
-      title: 'text-lg font-bold flex items-center gap-2 justify-center',
-      confirmButton: 'px-6 py-3 rounded-lg font-medium mx-auto',
-      cancelButton: 'px-6 py-3 rounded-lg font-medium',
-      htmlContainer: 'text-center'
+      popup: 'rounded-xl sm:rounded-2xl border border-gray-200 shadow-xl m-2 sm:m-4 w-full max-w-full sm:max-w-4xl',
+      title: 'text-sm sm:text-lg font-bold flex items-center gap-2 justify-center',
+      confirmButton: 'px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium text-sm sm:text-base',
+      cancelButton: 'px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium text-sm sm:text-base',
+      htmlContainer: 'text-center max-h-[70vh] overflow-y-auto'
     },
     preConfirm: async () => {
       if (!showValidationResults) {
-        // Step 1: Validate file
         if (!selectedFile) {
           MySwal.showValidationMessage('Please select a file first');
           return false;
@@ -989,7 +948,6 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
           formData.append('file', selectedFile);
           formData.append('bankAccount', 'default');
           
-          // Pass validation results if available
           if (validationData) {
             formData.append('validationResults', JSON.stringify(validationData));
           }
@@ -1003,29 +961,24 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
           validationData = handleResponse(response);
           showValidationResults = true;
           
-          // Get counts for button state
           const invalidResults = validationData.validationResults.filter(result => 
             result.status === 'INVALID' || result.status === 'UNMATCHED'
           );
           invalidCount = invalidResults.length;
           validCount = validationData.validCount || (validationData.totalTransactions - invalidCount);
           
-          // Update modal with new state
           updateModal();
           
-          return false; // Don't close modal
+          return false;
         } catch (error) {
           MySwal.showValidationMessage(error.message || 'Validation failed');
           return false;
         }
       } else {
-        // Step 2: Proceed with import
         if (invalidCount > 0) {
-          // If there are issues, show a warning but allow import
           const result = await showConfirmDialog(
             'Import Transactions with Issues',
-            `You are about to import ${validCount} valid transactions and ${invalidCount} transactions with issues. 
-            Transactions with issues will be marked as UNVERIFIED and appear in the Unmatched tab. Continue?`,
+            `You are about to import ${validCount} valid transactions and ${invalidCount} transactions with issues.`,
             'Proceed with Import',
             'Cancel'
           );
@@ -1035,11 +988,10 @@ const showFileUploadModal = (onFileSelect, onValidationComplete, onImportComplet
           }
         }
         
-        // Import the file
         if (onImportComplete && selectedFile) {
           await onImportComplete(selectedFile, validationData);
         }
-        return true; // Close modal
+        return true;
       }
     },
     willClose: () => {
@@ -1082,8 +1034,8 @@ const PaymentMethodBadge = ({ method }) => {
 
   const { label, color, icon: Icon } = config[method] || config.bank;
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${color}`}>
-      <Icon className="w-3 h-3" />
+    <span className={`inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium ${color}`}>
+      <Icon className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
       {label}
     </span>
   );
@@ -1105,8 +1057,8 @@ const TransactionStatusBadge = ({ status }) => {
 
   const { label, color, icon: Icon } = config[status] || config.UNVERIFIED;
   return (
-    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${color}`}>
-      <Icon className="w-3 h-3" />
+    <span className={`inline-flex items-center gap-1 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium ${color}`}>
+      <Icon className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
       {label}
     </span>
   );
@@ -1123,39 +1075,40 @@ const TermStatusBadge = ({ status }) => {
 
   const { label, color, icon: Icon } = config[status] || config.UNASSIGNED;
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${color}`}>
-      <Icon className="w-3 h-3" />
+    <span className={`inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium ${color}`}>
+      <Icon className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
       {label}
     </span>
   );
 };
 
+// Mobile-optimized StatCard
 const StatCard = ({ label, value, icon: Icon, color, trend, change }) => {
   const trendColor = change >= 0 ? 'text-emerald-600' : 'text-rose-600';
-  const trendIcon = change >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />;
+  const trendIcon = change >= 0 ? <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" /> : <TrendingDown className="w-3 h-3 sm:w-4 sm:h-4" />;
 
   return (
     <motion.div
       initial={{ scale: 0.9, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
-      className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+      className="bg-white rounded-xl p-3 sm:p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
     >
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-600">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] sm:text-sm font-medium text-gray-600 truncate">{label}</p>
+          <p className="text-base sm:text-2xl font-bold text-gray-900 mt-0.5 sm:mt-1 truncate">{value}</p>
           {trend && (
-            <div className="flex items-center gap-1 mt-2">
-              <span className={`text-xs font-medium ${trendColor} flex items-center gap-1`}>
+            <div className="flex items-center gap-1 mt-1 sm:mt-2">
+              <span className={`text-[8px] sm:text-xs font-medium ${trendColor} flex items-center gap-0.5 sm:gap-1`}>
                 {trendIcon}
                 {Math.abs(change)}%
               </span>
-              <span className="text-xs text-gray-500">from last month</span>
+              <span className="text-[8px] sm:text-xs text-gray-500 truncate">from last month</span>
             </div>
           )}
         </div>
-        <div className={`p-3 rounded-lg ${color}`}>
-          <Icon className="w-6 h-6 text-white" />
+        <div className={`p-1.5 sm:p-3 rounded-lg ml-2 shrink-0 ${color}`}>
+          <Icon className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
         </div>
       </div>
     </motion.div>
@@ -1165,19 +1118,19 @@ const StatCard = ({ label, value, icon: Icon, color, trend, change }) => {
 const VerifiedStatusIndicator = ({ isVerified }) => {
   if (isVerified) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 sm:gap-2">
         <div className="relative">
-          <Circle className="w-6 h-6 text-emerald-500 absolute" />
-          <CheckCircle2 className="w-6 h-6 text-emerald-500" fill="#10b981" fillOpacity={0.2} />
+          <Circle className="w-4 h-4 sm:w-6 sm:h-6 text-emerald-500 absolute" />
+          <CheckCircle2 className="w-4 h-4 sm:w-6 sm:h-6 text-emerald-500" fill="#10b981" fillOpacity={0.2} />
         </div>
-        <span className="text-xs font-medium text-emerald-700">Verified</span>
+        <span className="text-[8px] sm:text-xs font-medium text-emerald-700">Verified</span>
       </div>
     );
   }
   return (
-    <div className="flex items-center gap-2">
-      <AlertCircleIcon className="w-6 h-6 text-amber-500" />
-      <span className="text-xs font-medium text-amber-700">Unverified</span>
+    <div className="flex items-center gap-1 sm:gap-2">
+      <AlertCircleIcon className="w-4 h-4 sm:w-6 sm:h-6 text-amber-500" />
+      <span className="text-[8px] sm:text-xs font-medium text-amber-700">Unverified</span>
     </div>
   );
 };
@@ -1279,11 +1232,11 @@ const transformStudentResponse = (apiData) => {
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 const transactionApi = axios.create({
-  baseURL: `${API_BASE_URL}/transactions`, // ✅ Uses your network IP from .env
+  baseURL: `${API_BASE_URL}/transactions`,
 });
 
 const feeManagementApi = axios.create({
-  baseURL: `${API_BASE_URL}/fees`, // ✅ Uses your network IP from .env
+  baseURL: `${API_BASE_URL}/fees`,
 });
 
 // Add request interceptor to add auth token
@@ -1352,37 +1305,38 @@ const handleError = (error) => {
   }
 };
 
+// Mobile-optimized SimplePagination
 const SimplePagination = ({ currentPage, onPageChange, hasNextPage, hasPreviousPage }) => {
   return (
-    <div className="flex items-center justify-center gap-4 px-4 py-3 border-t border-gray-200 bg-white">
+    <div className="flex items-center justify-center gap-2 sm:gap-4 px-2 sm:px-4 py-2 sm:py-3 border-t border-gray-200 bg-white">
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={!hasPreviousPage}
-        className={`flex items-center gap-2 px-4 py-2 rounded-lg ${
+        className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1 sm:py-2 rounded-lg text-xs sm:text-sm ${
           hasPreviousPage
             ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             : 'bg-gray-50 text-gray-400 cursor-not-allowed'
         }`}
       >
-        <ChevronLeft className="w-4 h-4" />
-        Previous
+        <ChevronLeft className="w-3 h-3 sm:w-4 sm:h-4" />
+        <span className="hidden xs:inline">Previous</span>
       </button>
       
-      <span className="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium">
+      <span className="px-2 sm:px-4 py-1 sm:py-2 bg-blue-600 text-white rounded-lg font-medium text-xs sm:text-sm">
         Page {currentPage}
       </span>
       
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={!hasNextPage}
-        className={`flex items-center gap-2 px-4 py-2 rounded-lg ${
+        className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1 sm:py-2 rounded-lg text-xs sm:text-sm ${
           hasNextPage
             ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             : 'bg-gray-50 text-gray-400 cursor-not-allowed'
         }`}
       >
-        Next
-        <ChevronRight className="w-4 h-4" />
+        <span className="hidden xs:inline">Next</span>
+        <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
       </button>
     </div>
   );
@@ -1459,32 +1413,21 @@ const Transactions = () => {
     }
   };
 
-  // UPDATED FETCH FUNCTION WITH DUPLICATE HANDLING
   const fetchAllData = useCallback(async (refreshCache = false) => {
     setIsLoading(true);
     
     try {
-      // Step 1: Refresh backend cache if requested
       if (refreshCache) {
         await refreshBackendCache();
       }
       
-      // Step 2: Fetch statistics FIRST
       await fetchStatistics();
       
-      // Step 3: Fetch ALL bank transactions
       try {
         const bankResponse = await transactionApi.get('/bank?all=true');
         const allBankData = handleResponse(bankResponse);
         
-        console.log('🔍 Raw API response (first transaction):', allBankData[0]);
-        
-        // TRANSFORM THE DATA
         const transformedBankData = transformTransactionResponse(allBankData);
-        
-        console.log('✅ Transformed data (first transaction):', transformedBankData[0]);
-        console.log(`✅ Loaded ${transformedBankData.length} bank transactions`);
-        
         setBankStatements(transformedBankData);
         setCurrentPage(1);
         
@@ -1492,7 +1435,6 @@ const Transactions = () => {
         console.error('Error fetching bank transactions:', bankError);
         showAlert('warning', 'Bank transactions', 'Could not load bank transactions');
         
-        // Fallback
         try {
           const fallbackResponse = await transactionApi.get('/bank?page=0&size=1000');
           const fallbackData = handleResponse(fallbackResponse);
@@ -1503,9 +1445,8 @@ const Transactions = () => {
         }
       }
 
-      // Step 4: Fetch ALL students
       try {
-      const studentsResponse = await axios.get(`${API_BASE_URL}/v1/students`, {
+        const studentsResponse = await axios.get(`${API_BASE_URL}/v1/students`, {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`
           }
@@ -1517,14 +1458,12 @@ const Transactions = () => {
         );
 
         setStudents(formattedStudents);
-        console.log(`✅ Loaded ${formattedStudents.length} students`);
 
       } catch (studentError) {
         console.error('Error fetching students:', studentError);
         showAlert('warning', 'Student Data', 'Could not load student information');
       }
       
-      // Step 5: Show success message
       if (refreshCache) {
         showSuccessAlert(
           'Data Refreshed!',
@@ -1554,10 +1493,10 @@ const Transactions = () => {
         stmt.status === 'UNVERIFIED' || stmt.status === 'PENDING'
       );
       
-      // Apply issue type filter
       if (issueFilter !== 'ALL') {
         transactions = transactions.filter(transaction => {
           const issueInfo = extractIssueInfo(transaction);
+          if (issueFilter === 'NO_ISSUE') return !issueInfo.hasIssue;
           return issueInfo.hasIssue && issueInfo.issueType === issueFilter;
         });
       }
@@ -1573,14 +1512,12 @@ const Transactions = () => {
       transactions = [...bankStatements];
     }
 
-    // Filter by student if studentId param exists
     if (studentIdParam) {
       transactions = transactions.filter(t => 
         t.student?.id === parseInt(studentIdParam)
       );
     }
 
-    // Apply search filter
     if (searchQuery) {
       const searchLower = searchQuery.toLowerCase();
       transactions = transactions.filter(transaction => {
@@ -1598,14 +1535,12 @@ const Transactions = () => {
       });
     }
 
-    // Sort by date, most recent first
     transactions.sort((a, b) => {
       const dateA = a.transactionDate ? new Date(a.transactionDate) : new Date(a.paymentDate || 0);
       const dateB = b.transactionDate ? new Date(b.transactionDate) : new Date(b.paymentDate || 0);
       return dateB - dateA;
     });
 
-    // Apply SIMPLE pagination
     const startIndex = (currentPage - 1) * MAX_PAGE_ROWS;
     const endIndex = startIndex + MAX_PAGE_ROWS;
     
@@ -1651,21 +1586,15 @@ const Transactions = () => {
     }
   };
 
-  // View term assignments
+  // View term assignments - mobile optimized
   const handleViewTermAssignments = async (student) => {
     if (!student) return;
-    
-    console.log('📘 Viewing term assignments for student:', student);
     
     setIsLoading(true);
     
     try {
-      console.log('📞 Calling term assignments API for student ID:', student.id);
-      
       const response = await feeManagementApi.get(`/student/${student.id}/term-assignments`);
       const data = handleResponse(response);
-      
-      console.log('✅ Term assignments API response:', data);
       
       let termAssignments = [];
       
@@ -1689,80 +1618,72 @@ const Transactions = () => {
         return new Intl.NumberFormat('en-KE', {
           style: 'currency',
           currency: 'KES',
-          minimumFractionDigits: 2
+          minimumFractionDigits: 0
         }).format(numAmount);
       };
 
-      // Show as SweetAlert2 popup
       await showModalWithLockedBackground({
-        title: <div className="flex items-center gap-2 justify-center">
-          <BookOpen className="w-6 h-6 text-gray-900" />
-          <span>Term Assignments - {student.fullName}</span>
+        title: <div className="flex items-center gap-1 sm:gap-2 justify-center">
+          <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-gray-900" />
+          <span className="text-sm sm:text-base">Term Assignments</span>
         </div>,
         html: (
-          <div className="text-center space-y-6 max-h-[70vh] overflow-y-auto">
+          <div className="text-center space-y-4 sm:space-y-6 max-h-[60vh] sm:max-h-[70vh] overflow-y-auto px-2 sm:px-4">
             {/* Student Information */}
-            <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-              <div className="flex items-center justify-between mb-3">
+            <div className="p-3 sm:p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <GraduationCap className="w-5 h-5 text-blue-600" />
-                    <h3 className="font-bold text-lg text-gray-900 text-center">Student Information</h3>
+                    <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+                    <h3 className="font-bold text-sm sm:text-lg text-gray-900">{student.fullName}</h3>
                   </div>
-                  <p className="text-sm text-gray-600 text-center">{student.grade} • ID: {student.studentId}</p>
+                  <p className="text-xs sm:text-sm text-gray-600">{student.grade} • ID: {student.studentId}</p>
                 </div>
-                <div className={`px-3 py-1.5 rounded-lg ${
+                <div className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg ${
                   hasTermAssignments 
                     ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                     : 'bg-amber-50 text-amber-800 border border-amber-200'
                 }`}>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 sm:gap-2">
                     {hasTermAssignments ? (
-                      <CheckCircle className="w-4 h-4" />
+                      <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
                     ) : (
-                      <AlertTriangle className="w-4 h-4" />
+                      <AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4" />
                     )}
-                    <span className="text-sm font-medium">
-                      {hasTermAssignments ? 'Has Term Assignments' : 'No Term Assignments'}
+                    <span className="text-xs sm:text-sm font-medium">
+                      {hasTermAssignments ? 'Has Terms' : 'No Terms'}
                     </span>
                   </div>
                 </div>
               </div>
               
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-xs text-gray-500 text-center">Total Terms</p>
-                  <p className="text-lg font-bold text-gray-900 text-center">
-                    {termAssignmentCount}
-                  </p>
+              {/* 2x2 grid on mobile */}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3 mt-3 sm:mt-4">
+                <div className="p-2 sm:p-3 bg-gray-50 rounded-lg">
+                  <p className="text-[8px] sm:text-xs text-gray-500">Total Terms</p>
+                  <p className="text-sm sm:text-lg font-bold text-gray-900">{termAssignmentCount}</p>
                 </div>
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-xs text-gray-500 text-center">Total Fee</p>
-                  <p className="text-lg font-bold text-gray-900 text-center">
-                    {formatCurrency(student.totalFee || totalTermFee || 0)}
-                  </p>
+                <div className="p-2 sm:p-3 bg-gray-50 rounded-lg">
+                  <p className="text-[8px] sm:text-xs text-gray-500">Total Fee</p>
+                  <p className="text-sm sm:text-lg font-bold text-gray-900">{formatCurrency(student.totalFee || totalTermFee || 0)}</p>
                 </div>
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-xs text-gray-500 text-center">Paid Amount</p>
-                  <p className="text-lg font-bold text-gray-900 text-center">
-                    {formatCurrency(student.paidAmount || totalTermPaid || 0)}
-                  </p>
+                <div className="p-2 sm:p-3 bg-gray-50 rounded-lg">
+                  <p className="text-[8px] sm:text-xs text-gray-500">Paid</p>
+                  <p className="text-sm sm:text-lg font-bold text-gray-900">{formatCurrency(student.paidAmount || totalTermPaid || 0)}</p>
                 </div>
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-xs text-gray-500 text-center">Pending</p>
-                  <p className="text-lg font-bold text-amber-600 text-center">
-                    {formatCurrency(student.pendingAmount || totalTermPending || 0)}
-                  </p>
+                <div className="p-2 sm:p-3 bg-gray-50 rounded-lg">
+                  <p className="text-[8px] sm:text-xs text-gray-500">Pending</p>
+                  <p className="text-sm sm:text-lg font-bold text-amber-600">{formatCurrency(student.pendingAmount || totalTermPending || 0)}</p>
                 </div>
               </div>
 
               {!hasTermAssignments && (
-                <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-amber-50 border border-amber-200 rounded-lg">
                   <div className="flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5" />
+                    <AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4 text-amber-600 mt-0.5 shrink-0" />
                     <div className="flex-1">
-                      <h4 className="text-sm font-semibold text-amber-800 text-center">No Term Assignments</h4>
-                      <p className="text-xs text-amber-700 mt-1 text-center">
+                      <h4 className="text-xs sm:text-sm font-semibold text-amber-800">No Term Assignments</h4>
+                      <p className="text-[10px] sm:text-xs text-amber-700 mt-0.5 sm:mt-1">
                         This student has not been assigned to any academic terms.
                       </p>
                     </div>
@@ -1773,65 +1694,56 @@ const Transactions = () => {
 
             {/* Term Assignments List */}
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-gray-700" />
-                  <h3 className="font-semibold text-gray-900 text-center">Term-wise Fee Breakdown</h3>
+              <div className="flex items-center justify-between mb-2 sm:mb-3">
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700" />
+                  <h3 className="font-semibold text-gray-900 text-sm sm:text-base">Term-wise Breakdown</h3>
                 </div>
-                <span className="text-sm text-gray-500 text-center">
-                  {termAssignmentCount} term(s) assigned
-                </span>
+                <span className="text-[10px] sm:text-xs text-gray-500">{termAssignmentCount} term(s)</span>
               </div>
 
               {!hasTermAssignments ? (
-                <div className="text-center py-8 border-2 border-dashed border-gray-200 rounded-xl">
-                  <Book className="w-12 h-12 text-gray-400 mx-auto" />
-                  <h4 className="mt-4 text-lg font-semibold text-gray-900 text-center">No Term Assignments Found</h4>
-                  <p className="text-gray-600 mt-2 text-center">
-                    This student has not been assigned to any academic terms.
-                  </p>
+                <div className="text-center py-4 sm:py-8 border-2 border-dashed border-gray-200 rounded-xl">
+                  <Book className="w-8 h-8 sm:w-12 sm:h-12 text-gray-400 mx-auto" />
+                  <h4 className="mt-2 sm:mt-4 text-sm sm:text-lg font-semibold text-gray-900">No Term Assignments Found</h4>
+                  <p className="text-xs sm:text-sm text-gray-600 mt-1 sm:mt-2">Student not assigned to any terms.</p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2 sm:space-y-3">
                   {termAssignments.map((term, index) => (
                     <div
                       key={index}
-                      className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                      className="p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                      <div className="flex items-start justify-between">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                         <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <School className="w-4 h-4 text-blue-600" />
-                            <h4 className="font-medium text-gray-900 text-center">
+                          <div className="flex items-center gap-1 sm:gap-2 mb-2">
+                            <School className="w-3 h-3 sm:w-4 sm:h-4 text-blue-600" />
+                            <h4 className="font-medium text-gray-900 text-xs sm:text-sm">
                               {term.termName || `Term ${index + 1}`}
                             </h4>
                           </div>
 
-                          <div className="grid grid-cols-3 gap-3">
+                          {/* 3 columns on mobile */}
+                          <div className="grid grid-cols-3 gap-1 sm:gap-3">
                             <div>
-                              <p className="text-xs text-gray-500 text-center">Total Fee</p>
-                              <p className="text-sm font-bold text-gray-900 text-center">
-                                {formatCurrency(term.totalFee || 0)}
-                              </p>
+                              <p className="text-[8px] sm:text-xs text-gray-500">Fee</p>
+                              <p className="text-[10px] sm:text-sm font-bold text-gray-900">{formatCurrency(term.totalFee || 0)}</p>
                             </div>
                             <div>
-                              <p className="text-xs text-gray-500 text-center">Paid Amount</p>
-                              <p className="text-sm font-bold text-emerald-600 text-center">
-                                {formatCurrency(term.paidAmount || 0)}
-                              </p>
+                              <p className="text-[8px] sm:text-xs text-gray-500">Paid</p>
+                              <p className="text-[10px] sm:text-sm font-bold text-emerald-600">{formatCurrency(term.paidAmount || 0)}</p>
                             </div>
                             <div>
-                              <p className="text-xs text-gray-500 text-center">Pending</p>
-                              <p className="text-sm font-bold text-amber-600 text-center">
-                                {formatCurrency(term.pendingAmount || 0)}
-                              </p>
+                              <p className="text-[8px] sm:text-xs text-gray-500">Pending</p>
+                              <p className="text-[10px] sm:text-sm font-bold text-amber-600">{formatCurrency(term.pendingAmount || 0)}</p>
                             </div>
                           </div>
 
                           {/* Progress Bar */}
-                          <div className="mt-3">
-                            <div className="flex justify-between text-xs text-gray-600 mb-1">
-                              <span>Payment Progress</span>
+                          <div className="mt-2 sm:mt-3">
+                            <div className="flex justify-between text-[8px] sm:text-xs text-gray-600 mb-1">
+                              <span>Progress</span>
                               <span className="font-medium">
                                 {term.totalFee > 0 
                                   ? `${Math.round(((term.paidAmount || 0) / (term.totalFee || 1)) * 100)}%`
@@ -1839,9 +1751,9 @@ const Transactions = () => {
                                 }
                               </span>
                             </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div className="w-full bg-gray-200 rounded-full h-1.5 sm:h-2">
                               <div 
-                                className="h-2 bg-linear-to-r from-blue-500 to-emerald-500 rounded-full"
+                                className="h-1.5 sm:h-2 bg-linear-to-r from-blue-500 to-emerald-500 rounded-full"
                                 style={{
                                   width: `${term.totalFee > 0 
                                     ? Math.min(100, ((term.paidAmount || 0) / (term.totalFee || 1)) * 100)
@@ -1852,7 +1764,7 @@ const Transactions = () => {
                           </div>
                         </div>
 
-                        <div className="ml-3">
+                        <div className="sm:ml-3 self-start">
                           <TermStatusBadge status={term.status || 'UNASSIGNED'} />
                         </div>
                       </div>
@@ -1863,13 +1775,12 @@ const Transactions = () => {
             </div>
           </div>
         ),
-        width: 900, // Increased width
         showConfirmButton: false,
         showCloseButton: true,
         customClass: {
-          popup: 'rounded-2xl border border-gray-200 shadow-xl',
-          title: 'text-lg font-bold flex items-center gap-2 justify-center',
-          htmlContainer: 'text-center'
+          popup: 'rounded-xl sm:rounded-2xl border border-gray-200 shadow-xl m-2 sm:m-4',
+          title: 'text-sm sm:text-lg font-bold flex items-center gap-2 justify-center',
+          htmlContainer: 'text-center max-h-[70vh] overflow-y-auto'
         }
       });
       
@@ -1918,36 +1829,36 @@ const Transactions = () => {
       }
 
       const summaryHtml = `
-        <div class="text-center space-y-4 max-w-4xl mx-auto">
-          <div class="grid grid-cols-2 gap-4 mb-4">
-            <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-              <p class="text-xs text-emerald-700 text-center">Valid Students</p>
-              <p class="text-2xl font-bold text-emerald-800 text-center">${validCount}</p>
+        <div class="text-center space-y-3 sm:space-y-4 max-w-full sm:max-w-4xl mx-auto px-2 sm:px-4">
+          <div class="grid grid-cols-2 gap-2 sm:gap-4 mb-3 sm:mb-4">
+            <div class="p-2 sm:p-3 bg-emerald-50 rounded-lg border border-emerald-200">
+              <p class="text-[8px] sm:text-xs text-emerald-700">Valid Students</p>
+              <p class="text-base sm:text-2xl font-bold text-emerald-800">${validCount}</p>
             </div>
-            <div class="p-3 bg-amber-50 rounded-lg border border-amber-200">
-              <p class="text-xs text-amber-700 text-center">Invalid Students</p>
-              <p class="text-2xl font-bold text-amber-800 text-center">${invalidCount}</p>
+            <div class="p-2 sm:p-3 bg-amber-50 rounded-lg border border-amber-200">
+              <p class="text-[8px] sm:text-xs text-amber-700">Invalid Students</p>
+              <p class="text-base sm:text-2xl font-bold text-amber-800">${invalidCount}</p>
             </div>
           </div>
 
           ${validCount > 0 ? `
-            <div class="p-3 bg-blue-50 rounded-lg">
-              <p class="text-sm text-blue-800 font-medium text-center">
-                Total Pending Amount: KSh ${totalPendingAmount.toLocaleString('en-KE')}
+            <div class="p-2 sm:p-3 bg-blue-50 rounded-lg">
+              <p class="text-xs sm:text-sm text-blue-800 font-medium">
+                Total Pending: KSh ${totalPendingAmount.toLocaleString('en-KE')}
               </p>
             </div>
           ` : ''}
 
           ${invalidCount > 0 ? `
-            <div class="mt-4">
-              <h4 class="font-semibold text-amber-800 mb-2 text-center">Issues Found:</h4>
-              <div class="space-y-2 max-h-60 overflow-y-auto">
+            <div class="mt-3 sm:mt-4">
+              <h4 class="font-semibold text-amber-800 mb-2 text-xs sm:text-sm">Issues Found:</h4>
+              <div class="space-y-1 sm:space-y-2 max-h-32 sm:max-h-60 overflow-y-auto">
                 ${validationResults
                   .filter(r => !r.result.success)
                   .map((r, index) => `
                     <div key="${index}" class="p-2 bg-amber-50 rounded border border-amber-200">
-                      <p class="text-sm font-medium text-gray-900 text-center">${r.student.fullName}</p>
-                      <p class="text-xs text-amber-700 text-center">${r.result.message}</p>
+                      <p class="text-xs sm:text-sm font-medium text-gray-900">${r.student.fullName}</p>
+                      <p class="text-[10px] sm:text-xs text-amber-700">${r.result.message}</p>
                     </div>
                   `).join('')
                 }
@@ -1967,7 +1878,7 @@ const Transactions = () => {
       if (result.isConfirmed && validCount > 0) {
         showSuccessAlert(
           'Validation Complete',
-          `Ready to process payments for ${validCount} valid student(s). Total pending amount: KSh ${totalPendingAmount.toLocaleString('en-KE')}`
+          `Ready to process payments for ${validCount} valid student(s).`
         );
       }
 
@@ -1978,7 +1889,6 @@ const Transactions = () => {
     }
   };
 
-// UPDATED: Handle file import with proper response structure
 const handleImportFile = () => {
   showFileUploadModal(
     null,
@@ -1990,7 +1900,6 @@ const handleImportFile = () => {
         formData.append('file', file);
         formData.append('bankAccount', 'default');
         
-        // Pass validation results if available
         if (validationData) {
           formData.append('validationResults', JSON.stringify(validationData));
         }
@@ -2001,10 +1910,6 @@ const handleImportFile = () => {
           },
         });
         
-        // Check the actual response structure
-        console.log('🔍 Full import response:', response.data);
-        
-        // Handle the response structure based on your backend
         const responseData = response.data;
         let message = '';
         let savedTransactions = 0;
@@ -2013,7 +1918,6 @@ const handleImportFile = () => {
         let importedTransactions = [];
         
         if (responseData.success === true) {
-          // Success response
           if (responseData.data) {
             const data = responseData.data;
             const importStats = data.importStats || {};
@@ -2025,92 +1929,68 @@ const handleImportFile = () => {
             
             message = responseData.message || '';
           } else {
-            // Fallback if data structure is different
             savedTransactions = responseData.savedTransactions || responseData.saved || 0;
             duplicateCount = responseData.duplicatesSkipped || responseData.duplicateCount || 0;
             duplicateRefs = responseData.duplicateReferences || [];
             importedTransactions = responseData.transactions || [];
             
-            // Construct message based on what we found
             if (savedTransactions === 0 && duplicateCount > 0) {
-              message = `No new transactions imported. ${duplicateCount} duplicate transaction(s) were skipped.`;
+              message = `No new transactions imported. ${duplicateCount} duplicate(s) skipped.`;
             } else if (savedTransactions > 0 && duplicateCount > 0) {
-              message = `Successfully imported ${savedTransactions} transactions (${duplicateCount} duplicates skipped)`;
+              message = `Imported ${savedTransactions} transactions (${duplicateCount} duplicates skipped)`;
             } else if (savedTransactions > 0 && duplicateCount === 0) {
-              message = `Successfully imported ${savedTransactions} transactions`;
+              message = `Imported ${savedTransactions} transactions`;
             } else {
               message = 'No transactions were imported.';
             }
           }
           
-          console.log('📊 Import summary:', {
-            savedTransactions,
-            duplicateCount,
-            duplicateRefs,
-            message
-          });
-          
-          // Show appropriate message based on results
           if (savedTransactions === 0 && duplicateCount > 0) {
-            // ALL transactions are duplicates
             await showWarningAlert(
               'No New Transactions',
-              `<div class="text-center max-w-4xl mx-auto">
-                <div class="flex items-start gap-3 mb-4">
-                  <div class="p-2 bg-amber-100 rounded-lg">
-                    <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              `<div class="text-center max-w-full sm:max-w-4xl mx-auto px-2 sm:px-4">
+                <div class="flex items-start gap-2 sm:gap-3 mb-3 sm:mb-4">
+                  <div class="p-1 sm:p-2 bg-amber-100 rounded-lg">
+                    <svg class="w-4 h-4 sm:w-6 sm:h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 4 3h8c2.5 0 4-1 4-3V7c0-2-1.5-3-4-3H8C5.5 4 4 5 4 7z" />
                     </svg>
                   </div>
                   <div>
-                    <h4 class="font-semibold text-amber-900 text-lg text-center">This bank statement is already in the system</h4>
-                    <p class="text-sm text-amber-700 mt-1 text-center">All ${duplicateCount} transactions already exist in the database.</p>
+                    <h4 class="font-semibold text-amber-900 text-sm sm:text-lg">All transactions already exist</h4>
+                    <p class="text-xs sm:text-sm text-amber-700 mt-0.5 sm:mt-1">${duplicateCount} duplicate(s) skipped.</p>
                   </div>
                 </div>
                 
-                <div class="p-4 bg-gray-50 border border-gray-200 rounded-lg">
-                  <div class="flex items-center gap-2 mb-2">
-                    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="p-3 sm:p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                  <div class="flex items-center gap-1 sm:gap-2 mb-2">
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span class="text-sm font-medium text-gray-900 text-center">What happened?</span>
+                    <span class="text-xs sm:text-sm font-medium text-gray-900">What happened?</span>
                   </div>
-                  <ul class="text-sm text-gray-600 space-y-1 pl-2">
-                    <li class="flex items-start gap-2">
-                      <div class="w-1.5 h-1.5 bg-gray-400 rounded-full mt-1.5"></div>
-                      <span>The file contains ${duplicateCount} transaction${duplicateCount !== 1 ? 's' : ''}</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                      <div class="w-1.5 h-1.5 bg-gray-400 rounded-full mt-1.5"></div>
-                      <span>All transaction references already exist in the database</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                      <div class="w-1.5 h-1.5 bg-gray-400 rounded-full mt-1.5"></div>
-                      <span>No new data was imported to prevent duplicates</span>
-                    </li>
-                  </ul>
+                  <p class="text-[10px] sm:text-xs text-gray-600">All transaction references already exist in the database.</p>
                 </div>
                 
                 ${duplicateCount > 0 ? 
-                  `<div class="mt-4">
+                  `<div class="mt-3 sm:mt-4">
                     <button 
-                      onclick="this.nextElementSibling.classList.toggle('hidden'); this.textContent = this.textContent.includes('Show') ? 'Hide Duplicate References' : 'Show Duplicate References'"
-                      class="text-sm text-blue-600 hover:text-blue-800 font-medium mb-2 mx-auto block"
+                      onclick="this.nextElementSibling.classList.toggle('hidden'); this.textContent = this.textContent.includes('Show') ? 'Hide' : 'Show Duplicates'"
+                      class="text-xs sm:text-sm text-blue-600 hover:text-blue-800 font-medium mb-2"
                     >
                       Show Duplicate References
                     </button>
-                    <div class="hidden max-h-40 overflow-y-auto bg-gray-50 p-3 rounded-lg border border-gray-200">
-                      <p class="text-xs text-gray-600 mb-2 text-center">Transaction references already in database:</p>
+                    <div class="hidden max-h-32 sm:max-h-40 overflow-y-auto bg-gray-50 p-2 sm:p-3 rounded-lg border border-gray-200">
+                      <p class="text-[8px] sm:text-xs text-gray-600 mb-1 sm:mb-2">References already in database:</p>
                       <div class="space-y-1">
                         ${duplicateRefs.slice(0, 10).map(ref => `
-                          <div class="flex items-center gap-2 p-2 bg-white rounded border border-gray-200 justify-between">
-                            <div class="w-2 h-2 bg-amber-500 rounded-full"></div>
-                            <code class="text-xs font-mono text-gray-800 flex-1 text-center">${ref}</code>
+                          <div class="flex items-center gap-2 p-1 sm:p-2 bg-white rounded border border-gray-200">
+                            <div class="w-1 h-1 bg-amber-500 rounded-full"></div>
+                            <code class="text-[8px] sm:text-xs font-mono text-gray-800 truncate">${ref}</code>
                           </div>
                         `).join('')}
                       </div>
                       ${duplicateRefs.length > 10 ? 
-                        `<p class="text-xs text-gray-500 text-center mt-2">Showing 10 of ${duplicateRefs.length} duplicate references</p>` : 
+                        `<p class="text-[8px] sm:text-xs text-gray-500 mt-1 sm:mt-2">Showing 10 of ${duplicateRefs.length}</p>` : 
                         ''}
                     </div>
                   </div>` : 
@@ -2118,119 +1998,71 @@ const handleImportFile = () => {
               </div>`
             );
           } else if (savedTransactions > 0 && duplicateCount > 0) {
-            // Some saved, some duplicates
             await showWarningAlert(
               'Import Completed with Warnings',
-              `<div class="text-center max-w-4xl mx-auto">
-                <div class="flex items-start gap-3 mb-4">
-                  <div class="p-2 bg-blue-100 rounded-lg">
-                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+              `<div class="text-center max-w-full sm:max-w-4xl mx-auto px-2 sm:px-4">
+                <div class="grid grid-cols-2 gap-2 sm:gap-4 mb-3 sm:mb-4">
+                  <div class="p-2 sm:p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+                    <p class="text-[8px] sm:text-xs text-emerald-700">New</p>
+                    <p class="text-base sm:text-2xl font-bold text-emerald-800">${savedTransactions}</p>
                   </div>
-                  <div>
-                    <h4 class="font-semibold text-blue-900 text-lg text-center">Partially Imported</h4>
-                    <p class="text-sm text-blue-700 mt-1 text-center">This bank statement contains both new and existing transactions</p>
-                  </div>
-                </div>
-                
-                <div class="grid grid-cols-2 gap-4 mb-4">
-                  <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
-                    <p class="text-xs text-emerald-700 text-center">New Transactions</p>
-                    <p class="text-2xl font-bold text-emerald-800 text-center">${savedTransactions}</p>
-                    <p class="text-xs text-emerald-600 text-center">Successfully imported</p>
-                  </div>
-                  <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                    <p class="text-xs text-amber-700 text-center">Duplicate Transactions</p>
-                    <p class="text-2xl font-bold text-amber-800 text-center">${duplicateCount}</p>
-                    <p class="text-xs text-amber-600 text-center">Already in system</p>
+                  <div class="p-2 sm:p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                    <p class="text-[8px] sm:text-xs text-amber-700">Duplicates</p>
+                    <p class="text-base sm:text-2xl font-bold text-amber-800">${duplicateCount}</p>
                   </div>
                 </div>
                 
-                <div class="p-4 bg-gray-50 border border-gray-200 rounded-lg">
-                  <div class="flex items-center gap-2 mb-2">
-                    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span class="text-sm font-medium text-gray-900 text-center">Summary</span>
-                  </div>
-                  <p class="text-sm text-gray-600 text-center">
-                    ✅ <strong>${savedTransactions} new transaction${savedTransactions !== 1 ? 's' : ''}</strong> were added to the database.<br/>
-                    ⚠️ <strong>${duplicateCount} transaction${duplicateCount !== 1 ? 's' : ''}</strong> were skipped because they already exist.
+                <div class="p-3 sm:p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                  <p class="text-xs sm:text-sm text-gray-600">
+                    ✅ <strong>${savedTransactions}</strong> new transactions added.<br/>
+                    ⚠️ <strong>${duplicateCount}</strong> duplicates skipped.
                   </p>
                 </div>
                 
                 ${duplicateCount > 0 ? 
-                  `<div class="mt-4">
+                  `<div class="mt-3 sm:mt-4">
                     <button 
-                      onclick="this.nextElementSibling.classList.toggle('hidden'); this.textContent = this.textContent.includes('Show') ? 'Hide Duplicate References' : 'Show Duplicate References'"
-                      class="text-sm text-blue-600 hover:text-blue-800 font-medium mb-2 mx-auto block"
+                      onclick="this.nextElementSibling.classList.toggle('hidden'); this.textContent = this.textContent.includes('Show') ? 'Hide' : 'Show Duplicates'"
+                      class="text-xs sm:text-sm text-blue-600 hover:text-blue-800 font-medium mb-2"
                     >
                       Show Duplicate References
                     </button>
-                    <div class="hidden max-h-40 overflow-y-auto bg-gray-50 p-3 rounded-lg border border-gray-200">
-                      <p class="text-xs text-gray-600 mb-2 text-center">Skipped transaction references:</p>
+                    <div class="hidden max-h-32 sm:max-h-40 overflow-y-auto bg-gray-50 p-2 sm:p-3 rounded-lg border border-gray-200">
                       <div class="space-y-1">
                         ${duplicateRefs.slice(0, 10).map(ref => `
-                          <div class="flex items-center gap-2 p-2 bg-white rounded border border-gray-200 justify-between">
-                            <div class="w-2 h-2 bg-amber-500 rounded-full"></div>
-                            <code class="text-xs font-mono text-gray-800 flex-1 text-center">${ref}</code>
+                          <div class="flex items-center gap-2 p-1 sm:p-2 bg-white rounded border border-gray-200">
+                            <div class="w-1 h-1 bg-amber-500 rounded-full"></div>
+                            <code class="text-[8px] sm:text-xs font-mono text-gray-800 truncate">${ref}</code>
                           </div>
                         `).join('')}
                       </div>
-                      ${duplicateRefs.length > 10 ? 
-                        `<p class="text-xs text-gray-500 text-center mt-2">Showing 10 of ${duplicateRefs.length} duplicate references</p>` : 
-                        ''}
                     </div>
                   </div>` : 
                   ''}
               </div>`
             );
           } else if (savedTransactions > 0 && duplicateCount === 0) {
-            // All saved, no duplicates
             showSuccessAlert(
               'File Imported Successfully!',
-              `<div class="text-center max-w-3xl mx-auto">
-                <div class="flex items-start gap-3 mb-3">
-                  <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <div>
-                    <h4 class="font-semibold text-emerald-900 text-center">All Transactions Imported</h4>
-                    <p class="text-sm text-emerald-700 text-center">Successfully imported ${savedTransactions} new transaction${savedTransactions !== 1 ? 's' : ''} from bank statement.</p>
-                  </div>
-                </div>
-                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg mt-2">
-                  <p class="text-sm text-emerald-700 text-center">
-                    ✅ All ${savedTransactions} transaction${savedTransactions !== 1 ? 's' : ''} were unique and have been added to the database.
+              `<div class="text-center max-w-full sm:max-w-3xl mx-auto px-2 sm:px-4">
+                <div class="p-3 sm:p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
+                  <p class="text-xs sm:text-sm text-emerald-700">
+                    ✅ Imported ${savedTransactions} new transaction${savedTransactions !== 1 ? 's' : ''}.
                   </p>
                 </div>
               </div>`
             );
           } else {
-            // No transactions at all (empty file?)
             showWarningAlert(
               'No Transactions Found',
-              `<div class="text-center max-w-3xl mx-auto">
-                <div class="flex items-start gap-3 mb-3">
-                  <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.782 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                  </svg>
-                  <div>
-                    <h4 class="font-semibold text-amber-900 text-center">Empty or Invalid File</h4>
-                    <p class="text-sm text-amber-700 text-center">No valid transactions were found in the uploaded file.</p>
-                  </div>
-                </div>
-                <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                  <p class="text-sm text-amber-700 text-center">
-                    Please check that the file contains valid transaction data in the correct format.
-                  </p>
+              `<div class="text-center max-w-full sm:max-w-3xl mx-auto px-2 sm:px-4">
+                <div class="p-3 sm:p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                  <p class="text-xs sm:text-sm text-amber-700">No valid transactions were found.</p>
                 </div>
               </div>`
             );
           }
           
-          // Update transactions list with imported ones
           if (importedTransactions.length > 0) {
             const transformedData = transformTransactionResponse(importedTransactions);
             setBankStatements(prev => [...transformedData, ...prev]);
@@ -2240,7 +2072,6 @@ const handleImportFile = () => {
           await fetchStatistics();
           
         } else {
-          // Error response from backend
           showErrorAlert(
             'Import Failed',
             responseData.message || 'Failed to import bank statement file.'
@@ -2250,24 +2081,13 @@ const handleImportFile = () => {
       } catch (error) {
         console.error('Import error:', error);
         
-        // Check for duplicate error
         if (error.message && (error.message.includes('Duplicate') || error.message.includes('duplicate'))) {
           await showWarningAlert(
             'Duplicate Transactions Detected',
-            `<div class="text-center max-w-4xl mx-auto">
-              <div class="flex items-start gap-3 mb-3">
-                <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 4 3h8c2.5 0 4-1 4-3V7c0-2-1.5-3-4-3H8C5.5 4 4 5 4 7z" />
-                </svg>
-                <div>
-                  <h4 class="font-semibold text-amber-900 text-center">Possible Duplicate Transactions</h4>
-                  <p class="text-sm text-amber-700 text-center">The import may contain transactions that already exist in the database.</p>
-                </div>
-              </div>
-              <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                <p class="text-sm text-amber-700 text-center">
-                  Only unique transactions will be imported. Duplicates will be automatically skipped.
-                  If all transactions are duplicates, no new data will be added.
+            `<div class="text-center max-w-full sm:max-w-4xl mx-auto px-2 sm:px-4">
+              <div class="p-3 sm:p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                <p class="text-xs sm:text-sm text-amber-700">
+                  Duplicates will be automatically skipped. If all transactions are duplicates, no new data will be added.
                 </p>
               </div>
             </div>`
@@ -2282,310 +2102,374 @@ const handleImportFile = () => {
   );
 };
 
-  // Edit Payment Record
-  const handleEditPaymentRecord = async (bankTransaction = null, isNewMatch = false) => {
-    if (bankTransaction?.student?.id) {
-      const validationResult = await validateStudentForPayment(bankTransaction.student.id);
-      if (!validationResult.success) {
-        const warningResult = await showWarningAlert(
-          'Student Validation Failed',
-          validationResult.message,
-          {
-            text: 'View Term Assignments',
-            color: '#3b82f6'
-          }
-        );
-        
-        if (warningResult.isConfirmed) {
-          const student = getStudentData(bankTransaction.student.id);
-          if (student) {
-            await handleViewTermAssignments(student);
-          }
-          return;
+// Edit Payment Record - UPDATED with SearchableStudentSelect
+const handleEditPaymentRecord = async (bankTransaction = null, isNewMatch = false) => {
+  if (bankTransaction?.student?.id) {
+    const validationResult = await validateStudentForPayment(bankTransaction.student.id);
+    if (!validationResult.success) {
+      const warningResult = await showWarningAlert(
+        'Student Validation Failed',
+        validationResult.message,
+        {
+          text: 'View Term Assignments',
+          color: '#3b82f6'
         }
-      }
-    }
-
-    const { value: formValues } = await MySwal.fire({
-      title: <div className="flex items-center gap-2 justify-center">
-        <Edit className="w-6 h-6 text-gray-900" />
-        <span>{isNewMatch ? 'Match Bank Transaction' : 'Edit Payment Record'}</span>
-      </div>,
-      html: (
-        <div className="text-center space-y-6 max-h-[70vh] overflow-y-auto max-w-4xl mx-auto">
-          {/* Bank Transaction Details */}
-          <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Banknote className="w-5 h-5 text-blue-600" />
-                  <h3 className="font-bold text-lg text-gray-900 text-center">Bank Transaction</h3>
-                </div>
-                <p className="text-sm text-gray-600 text-center">Details from bank statement</p>
-              </div>
-              <div className="text-right">
-                <p className="text-lg font-bold text-emerald-600 text-center">
-                  KSh {bankTransaction?.amount?.toLocaleString('en-KE') || '0'}
-                </p>
-                <div className="flex justify-center mt-2">
-                  <TransactionStatusBadge status={bankTransaction?.status || 'UNVERIFIED'} />
-                </div>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3 mt-3">
-              <div>
-                <p className="text-xs text-gray-500 text-center">Date</p>
-                <p className="text-sm font-medium text-center">
-                  {bankTransaction?.transactionDate ? new Date(bankTransaction.transactionDate).toLocaleDateString() : 'N/A'}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-gray-500 text-center">Reference</p>
-                <p className="text-sm font-medium font-mono text-center">{bankTransaction?.bankReference || 'N/A'}</p>
-              </div>
-              <div className="col-span-2">
-                <p className="text-xs text-gray-500 text-center">Description</p>
-                <div className="flex justify-center">
-                  <TransactionWithIssue transaction={bankTransaction} />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Student Selection */}
-          <div>
-            <h4 className="font-semibold text-gray-900 mb-3 text-center">Select Student</h4>
-            <div className="relative max-w-2xl mx-auto">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <select
-                id="studentSelect"
-                className="w-full border border-gray-300 rounded-lg px-10 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                defaultValue={bankTransaction?.student?.id || ""}
-              >
-                <option value="">Search and select student...</option>
-                {students.map(student => (
-                  <option key={student.id} value={student.id}>
-                    {student.fullName} ({student.grade}) - 
-                    ID: {student.studentId} - 
-                    {student.hasTermAssignments ? 
-                      `✅ ${student.termAssignmentCount} term(s)` : 
-                      '❌ No term assignments'} - 
-                    Pending: KSh {student.pendingAmount.toLocaleString('en-KE')}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Payment Details */}
-          <div className="space-y-4">
-            <h4 className="font-semibold text-gray-900 text-center">Payment Details</h4>
-            <div className="grid grid-cols-2 gap-4 max-w-2xl mx-auto">
-              <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1 text-center">
-                  Amount (KSh)
-                </label>
-                <input
-                  type="number"
-                  id="paymentAmount"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center"
-                  defaultValue={bankTransaction?.amount || ''}
-                  min="0"
-                  readOnly={!!bankTransaction}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1 text-center">
-                  Payment Method
-                </label>
-                <select
-                  id="paymentMethod"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center"
-                  defaultValue={bankTransaction?.paymentMethod || 'BANK_TRANSFER'}
-                >
-                  <option value="ONLINE_BANKING">Online Banking</option>
-                  <option value="CREDIT_CARD">Credit Card</option>
-                  <option value="DEBIT_CARD">Debit Card</option>
-                  <option value="UPI">UPI</option>
-                  <option value="CASH">Cash</option>
-                  <option value="CHEQUE">Cheque</option>
-                  <option value="BANK_TRANSFER">Bank Transfer</option>
-                  <option value="NEFT">NEFT</option>
-                  <option value="RTGS">RTGS</option>
-                  <option value="IMPS">IMPS</option>
-                </select>
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4 max-w-2xl mx-auto">
-              <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1 text-center">
-                  Payment Date
-                </label>
-                <input
-                  type="date"
-                  id="paymentDate"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center"
-                  defaultValue={bankTransaction?.transactionDate ? new Date(bankTransaction.transactionDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1 text-center">
-                  Notes (Optional)
-                </label>
-                <input
-                  type="text"
-                  id="paymentNotes"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center"
-                  placeholder="Add any notes about this payment..."
-                  defaultValue={bankTransaction?.notes || ''}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* SMS Notification Options */}
-          <div className="space-y-3 max-w-2xl mx-auto">
-            <div className="flex items-center justify-between">
-              <h4 className="font-semibold text-gray-900 text-center">SMS Notification</h4>
-              <span className="text-xs text-gray-500 text-center">Send confirmation to parent</span>
-            </div>
-            <div className="p-3 bg-gray-50 rounded-lg border border-gray-200">
-              <label className="flex items-center justify-between cursor-pointer">
-                <div className="flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-gray-600" />
-                  <span className="text-sm text-gray-700">Send SMS Confirmation</span>
-                </div>
-                <input
-                  type="checkbox"
-                  id="sendSMS"
-                  defaultChecked={true}
-                  className="rounded text-blue-600"
-                />
-              </label>
-            </div>
-          </div>
-        </div>
-      ),
-      showCancelButton: true,
-      confirmButtonText: isNewMatch ? 'Verify & Send SMS' : 'Update Payment',
-      cancelButtonText: 'Cancel',
-      confirmButtonColor: '#3b82f6',
-      cancelButtonColor: '#6b7280',
-      showCloseButton: true,
-      width: 900,
-      customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl',
-        title: 'text-lg font-bold flex items-center gap-2 justify-center',
-        htmlContainer: 'text-center'
-      },
-      preConfirm: async () => {
-        const studentSelect = document.getElementById('studentSelect');
-        const selectedStudentId = studentSelect?.value;
-        const sendSMS = document.getElementById('sendSMS')?.checked;
-        
-        if (!selectedStudentId) {
-          MySwal.showValidationMessage('Please select a student for this payment');
-          return false;
-        }
-        
-        const selectedStudent = students.find(s => s.id === parseInt(selectedStudentId));
-        
-        const validationResult = await validateStudentForPayment(selectedStudentId);
-        if (!validationResult.success) {
-          MySwal.showValidationMessage(
-            <div>
-              <p className="text-amber-700 font-medium text-center">Student Validation Failed:</p>
-              <p className="text-sm text-center">{validationResult.message}</p>
-            </div>
-          );
-          return false;
-        }
-        
-        return {
-          studentId: parseInt(selectedStudentId),
-          studentName: selectedStudent.fullName,
-          guardianContact: selectedStudent.contact,
-          amount: bankTransaction?.amount || parseFloat(document.getElementById('paymentAmount').value),
-          method: document.getElementById('paymentMethod').value,
-          date: document.getElementById('paymentDate').value,
-          notes: document.getElementById('paymentNotes').value,
-          sendSMS: sendSMS,
-          bankTransactionId: bankTransaction?.id,
-          isNewMatch: isNewMatch,
-          validationPassed: true
-        };
-      },
-    });
-
-    if (formValues) {
-      await processPaymentVerification(formValues, bankTransaction);
-    }
-  };
-
-  // Process payment verification
-  const processPaymentVerification = async (formValues, bankTransaction) => {
-    setIsLoading(true);
-    try {
-      if (bankTransaction && formValues.isNewMatch) {
-        // First match the transaction
-        await handleMatchTransaction(bankTransaction.id, formValues.studentId);
-        
-        // Then verify the payment
-        const verificationRequest = {
-          bankTransactionId: bankTransaction.id,
-          studentId: formValues.studentId,
-          amount: formValues.amount,
-          paymentMethod: formValues.method,
-          paymentDate: formValues.date,
-          notes: formValues.notes
-        };
-        
-        const response = await transactionApi.post('/verify', verificationRequest);
-        const verifiedTransaction = handleResponse(response);
-        
-        // Transform the verified transaction
-        const transformedTransaction = transformTransactionResponse([verifiedTransaction])[0];
-        
-        // Update bank statements
-        setBankStatements(prev =>
-          prev.map(stmt =>
-            stmt.id === bankTransaction.id ? {
-              ...transformedTransaction,
-              status: 'VERIFIED'
-            } : stmt
-          )
-        );
-        
-        // Send SMS if requested
-        if (formValues.sendSMS) {
-          await sendPaymentConfirmationSMS(
-            formValues.guardianContact,
-            formValues.studentName,
-            formValues.amount
-          );
-        }
-        
-        await fetchStatistics();
-        
-        showSuccessAlert(
-          'Payment Verified Successfully!',
-          `Payment of KSh ${formValues.amount.toLocaleString('en-KE')} verified for ${formValues.studentName}. ${
-            formValues.sendSMS ? 'SMS confirmation sent to parent.' : ''
-          }`
-        );
-        
-        await fetchAllData(true);
-      }
-    } catch (error) {
-      showErrorAlert(
-        'Verification Failed',
-        error.message || 'There was an error processing the payment verification.'
       );
-    } finally {
-      setIsLoading(false);
+      
+      if (warningResult.isConfirmed) {
+        const student = getStudentData(bankTransaction.student.id);
+        if (student) {
+          await handleViewTermAssignments(student);
+        }
+        return;
+      }
     }
-  };
+  }
+
+  // Clear any previously selected student from window object
+  delete window.selectedStudentForPayment;
+
+  // Show simple loading state while fetching term data
+  await MySwal.fire({
+    title: <div className="flex items-center gap-2 justify-center">
+      <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+      <span>Loading...</span>
+    </div>,
+    html: '',
+    showConfirmButton: false,
+    allowOutsideClick: false,
+    didOpen: async () => {
+      try {
+        // Fetch term data for all students in parallel
+        const studentsWithTerms = await Promise.all(
+          students.map(async (student) => {
+            try {
+              const response = await feeManagementApi.get(`/student/${student.id}/term-assignments`);
+              const data = handleResponse(response);
+              
+              let termAssignments = [];
+              if (data && data.data && Array.isArray(data.data.termAssignments)) {
+                termAssignments = data.data.termAssignments;
+              } else if (Array.isArray(data)) {
+                termAssignments = data;
+              } else if (data && Array.isArray(data.termAssignments)) {
+                termAssignments = data.termAssignments;
+              }
+              
+              const totalTermFee = termAssignments.reduce((sum, term) => sum + (Number(term.totalFee) || 0), 0);
+              const totalTermPaid = termAssignments.reduce((sum, term) => sum + (Number(term.paidAmount) || 0), 0);
+              const totalTermPending = termAssignments.reduce((sum, term) => sum + (Number(term.pendingAmount) || 0), 0);
+              
+              return {
+                ...student,
+                hasRealTerms: termAssignments.length > 0,
+                realTermCount: termAssignments.length,
+                totalTermFee,
+                totalTermPaid,
+                totalTermPending
+              };
+            } catch (error) {
+              console.error(`Error fetching term data for student ${student.id}:`, error);
+              // Fall back to cached data
+              return {
+                ...student,
+                hasRealTerms: student.hasTermAssignments,
+                realTermCount: student.termAssignmentCount,
+                totalTermFee: 0,
+                totalTermPaid: 0,
+                totalTermPending: student.pendingAmount || 0
+              };
+            }
+          })
+        );
+
+        // Close loading modal and open the edit modal with fresh data
+        MySwal.close();
+        
+        // Now open the actual edit modal with the fetched data
+        const { value: formValues } = await MySwal.fire({
+          title: <div className="flex items-center gap-1 sm:gap-2 justify-center">
+            <Edit className="w-5 h-5 sm:w-6 sm:h-6 text-gray-900" />
+            <span className="text-sm sm:text-base">{isNewMatch ? 'Match Bank Transaction' : 'Edit Payment Record'}</span>
+          </div>,
+          html: (
+            <div className="text-center space-y-4 sm:space-y-6 max-h-[60vh] sm:max-h-[70vh] overflow-y-auto px-2 sm:px-4">
+              {/* Bank Transaction Details */}
+              <div className="p-3 sm:p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <Banknote className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+                      <h3 className="font-bold text-sm sm:text-lg text-gray-900">Bank Transaction</h3>
+                    </div>
+                    <p className="text-xs sm:text-sm text-gray-600">Details from bank statement</p>
+                  </div>
+                  <div className="sm:text-right">
+                    <p className="text-sm sm:text-lg font-bold text-emerald-600">
+                      KSh {bankTransaction?.amount?.toLocaleString('en-KE') || '0'}
+                    </p>
+                    <div className="flex justify-center sm:justify-end mt-1">
+                      <TransactionStatusBadge status={bankTransaction?.status || 'UNVERIFIED'} />
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 mt-2 sm:mt-3">
+                  <div>
+                    <p className="text-[8px] sm:text-xs text-gray-500">Date</p>
+                    <p className="text-[10px] sm:text-sm font-medium">
+                      {bankTransaction?.transactionDate ? new Date(bankTransaction.transactionDate).toLocaleDateString() : 'N/A'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[8px] sm:text-xs text-gray-500">Reference</p>
+                    <p className="text-[10px] sm:text-sm font-medium font-mono truncate">{bankTransaction?.bankReference || 'N/A'}</p>
+                  </div>
+                  <div className="col-span-2">
+                    <p className="text-[8px] sm:text-xs text-gray-500">Description</p>
+                    <div className="mt-1">
+                      <TransactionWithIssue transaction={bankTransaction} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Student Selection - UPDATED with SearchableStudentSelect */}
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-2 sm:mb-3 text-sm sm:text-base">
+                  Select Student
+                </h4>
+                <SearchableStudentSelect
+                  selectedStudentId={bankTransaction?.student?.id}
+                  onSelect={(student) => {
+                    // Store selected student in window object for access in preConfirm
+                    window.selectedStudentForPayment = student;
+                  }}
+                  excludeStudentIds={[]}
+                />
+                
+                {/* Quick summary for selected student */}
+                {bankTransaction?.student?.id && (
+                  <div className="mt-2 p-2 bg-blue-50 rounded-lg border border-blue-200">
+                    <p className="text-[10px] sm:text-xs text-blue-700">
+                      Previously matched to: {bankTransaction.student.fullName}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Payment Details */}
+              <div className="space-y-3 sm:space-y-4">
+                <h4 className="font-semibold text-gray-900 text-sm sm:text-base">Payment Details</h4>
+                <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4">
+                  <div>
+                    <label className="block text-[8px] sm:text-xs font-medium text-gray-700 mb-0.5 sm:mb-1">Amount (KSh)</label>
+                    <input
+                      type="number"
+                      id="paymentAmount"
+                      className="w-full border border-gray-300 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      defaultValue={bankTransaction?.amount || ''}
+                      min="0"
+                      readOnly={!!bankTransaction}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[8px] sm:text-xs font-medium text-gray-700 mb-0.5 sm:mb-1">Payment Method</label>
+                    <select
+                      id="paymentMethod"
+                      className="w-full border border-gray-300 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      defaultValue={bankTransaction?.paymentMethod || 'BANK_TRANSFER'}
+                    >
+                      <option value="ONLINE_BANKING">Online Banking</option>
+                      <option value="CREDIT_CARD">Credit Card</option>
+                      <option value="DEBIT_CARD">Debit Card</option>
+                      <option value="UPI">UPI</option>
+                      <option value="CASH">Cash</option>
+                      <option value="CHEQUE">Cheque</option>
+                      <option value="BANK_TRANSFER">Bank Transfer</option>
+                      <option value="NEFT">NEFT</option>
+                      <option value="RTGS">RTGS</option>
+                      <option value="IMPS">IMPS</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4">
+                  <div>
+                    <label className="block text-[8px] sm:text-xs font-medium text-gray-700 mb-0.5 sm:mb-1">Payment Date</label>
+                    <input
+                      type="date"
+                      id="paymentDate"
+                      className="w-full border border-gray-300 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      defaultValue={bankTransaction?.transactionDate ? new Date(bankTransaction.transactionDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[8px] sm:text-xs font-medium text-gray-700 mb-0.5 sm:mb-1">Notes</label>
+                    <input
+                      type="text"
+                      id="paymentNotes"
+                      className="w-full border border-gray-300 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      placeholder="Add notes..."
+                      defaultValue={bankTransaction?.notes || ''}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* SMS Notification */}
+              <div className="space-y-2 sm:space-y-3">
+                <div className="p-2 sm:p-3 bg-gray-50 rounded-lg border border-gray-200">
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <div className="flex items-center gap-1 sm:gap-2">
+                      <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4 text-gray-600" />
+                      <span className="text-xs sm:text-sm text-gray-700">Send SMS Confirmation</span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      id="sendSMS"
+                      defaultChecked={true}
+                      className="rounded text-blue-600"
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+          ),
+          showCancelButton: true,
+          confirmButtonText: isNewMatch ? 'Verify & Send SMS' : 'Update Payment',
+          cancelButtonText: 'Cancel',
+          confirmButtonColor: '#3b82f6',
+          cancelButtonColor: '#6b7280',
+          showCloseButton: true,
+          width: window.innerWidth < 640 ? '95%' : 800,
+          customClass: {
+            popup: 'rounded-xl sm:rounded-2xl border border-gray-200 shadow-xl m-2 sm:m-4',
+            title: 'text-sm sm:text-lg font-bold flex items-center gap-2 justify-center',
+            htmlContainer: 'text-center max-h-[70vh] overflow-y-auto'
+          },
+        preConfirm: async () => {
+          // Get selected student from window object
+          const selectedStudent = window.selectedStudentForPayment;
+          
+          if (!selectedStudent) {
+            MySwal.showValidationMessage('Please select a student for this payment');
+            return false;
+          }
+          
+          const sendSMS = document.getElementById('sendSMS')?.checked;
+          
+          // Find the student with fresh term data
+          const selectedStudentWithTerms = studentsWithTerms.find(s => s.id === selectedStudent.id);
+          
+          // Check if student has term assignments
+          if (!selectedStudentWithTerms?.hasRealTerms) {
+            const confirmResult = await showConfirmDialog(
+              'No Term Assignments',
+              `Student ${selectedStudent.fullName} has no term assignments. Continue with payment anyway?`,
+              'Continue',
+              'Cancel'
+            );
+            
+            if (!confirmResult.isConfirmed) {
+              return false;
+            }
+          }
+          
+          return {
+            studentId: selectedStudent.id,
+            studentName: selectedStudent.fullName,
+            guardianContact: selectedStudent.phone,
+            amount: bankTransaction?.amount || parseFloat(document.getElementById('paymentAmount').value),
+            method: document.getElementById('paymentMethod').value,
+            date: document.getElementById('paymentDate').value,
+            notes: document.getElementById('paymentNotes').value,
+            sendSMS: sendSMS,
+            bankTransactionId: bankTransaction?.id,
+            isNewMatch: isNewMatch,
+            validationPassed: true,
+            hasRealTerms: selectedStudentWithTerms?.hasRealTerms || false
+            // Note: paymentTransactionId will be set after verification
+          };
+        },
+        });
+
+        if (formValues) {
+          await processPaymentVerification(formValues, bankTransaction);
+        }
+        
+        // Clean up window object
+        delete window.selectedStudentForPayment;
+        
+      } catch (error) {
+        console.error('Error fetching student data:', error);
+        MySwal.close();
+        showErrorAlert('Error', 'Failed to load student data. Please try again.');
+      }
+    }
+  });
+};
+
+// Process payment verification
+const processPaymentVerification = async (formValues, bankTransaction) => {
+  setIsLoading(true);
+  try {
+    let verifiedTransaction = null;
+    
+    if (bankTransaction && formValues.isNewMatch) {
+      await handleMatchTransaction(bankTransaction.id, formValues.studentId);
+      
+      const verificationRequest = {
+        bankTransactionId: bankTransaction.id,
+        studentId: formValues.studentId,
+        amount: formValues.amount,
+        paymentMethod: formValues.method,
+        paymentDate: formValues.date,
+        notes: formValues.notes
+      };
+      
+      const response = await transactionApi.post('/verify', verificationRequest);
+      verifiedTransaction = handleResponse(response);
+      
+      const transformedTransaction = transformTransactionResponse([verifiedTransaction])[0];
+      
+      setBankStatements(prev =>
+        prev.map(stmt =>
+          stmt.id === bankTransaction.id ? {
+            ...transformedTransaction,
+            status: 'VERIFIED'
+          } : stmt
+        )
+      );
+      
+      // Send SMS if requested - NOW WITH PAYMENT TRANSACTION ID
+      if (formValues.sendSMS && verifiedTransaction && verifiedTransaction.id) {
+        await sendPaymentConfirmationSMS(
+          formValues.guardianContact,
+          formValues.studentName,
+          formValues.amount,
+          formValues.studentId,
+          verifiedTransaction.id  // Pass the payment transaction ID
+        );
+      }
+      
+      await fetchStatistics();
+      
+      showSuccessAlert(
+        'Payment Verified Successfully!',
+        `Payment of KSh ${formValues.amount.toLocaleString('en-KE')} verified for ${formValues.studentName}.`
+      );
+      
+      await fetchAllData(true);
+    }
+  } catch (error) {
+    showErrorAlert(
+      'Verification Failed',
+      error.message || 'There was an error processing the payment verification.'
+    );
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   // Match bank transaction to student
   const handleMatchTransaction = async (transactionId, studentId) => {
@@ -2593,7 +2477,6 @@ const handleImportFile = () => {
       const response = await transactionApi.post(`/bank/${transactionId}/match/${studentId}`);
       const updatedTransaction = handleResponse(response);
       
-      // Transform the matched transaction
       const transformedTransaction = transformTransactionResponse([updatedTransaction])[0];
       
       setBankStatements(prev =>
@@ -2613,238 +2496,284 @@ const handleImportFile = () => {
     }
   };
 
-  // Send SMS confirmation
-  const sendPaymentConfirmationSMS = async (contact, studentName, amount) => {
-    try {
-      const student = students.find(s => s.fullName === studentName);
-      if (!student) {
-        console.warn('Student not found for SMS:', studentName);
-        return false;
-      }
-
-      const recipient = contact || student.phone || student.emergencyContactPhone;
-      if (!recipient) {
-        console.warn('No valid phone number for student:', studentName);
-        return false;
-      }
-
-      const smsRequest = {
-        studentId: student.id,
-        message: `Dear Parent/Guardian, payment of KSh ${amount.toLocaleString('en-KE')} received for ${studentName} (${student.grade}). Thank you! - School Management System`,
-        recipientPhone: recipient
-      };
-
-      const response = await transactionApi.post('/sms/send', smsRequest);
-      handleResponse(response);
-      console.log('✅ SMS sent to', recipient);
-      return true;
-    } catch (error) {
-      console.error('❌ SMS failed:', error.message || error);
+// Send SMS confirmation
+const sendPaymentConfirmationSMS = async (contact, studentName, amount, studentId, paymentTransactionId) => {
+  try {
+    const student = students.find(s => s.fullName === studentName);
+    if (!student) {
+      console.warn('Student not found for SMS:', studentName);
       return false;
     }
-  };
 
-  // Handle view transaction details
-  const handleViewTransactionDetails = (transaction) => {
-    const student = transaction.student;
-    const isMatched = transaction.status === 'MATCHED';
-    const isVerified = transaction.status === 'VERIFIED';
-    const smsSent = transaction.smsSent || false;
-    const issueInfo = extractIssueInfo(transaction);
+    const recipient = contact || student.phone || student.emergencyContactPhone;
+    if (!recipient) {
+      console.warn('No valid phone number for student:', studentName);
+      return false;
+    }
 
-    showModalWithLockedBackground({
-      title: <div className="flex items-center gap-2 justify-center">
-        <Eye className="w-6 h-6 text-gray-900" />
-        <span>Transaction Details</span>
-      </div>,
-      html: (
-        <div className="text-center space-y-6 max-w-4xl mx-auto">
-          {/* Transaction Type */}
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Banknote className="w-5 h-5 text-blue-600" />
-              <span className="font-semibold text-blue-700">
-                {isMatched ? 'Auto-Matched Bank Transaction' : 'Bank Transaction'}
-              </span>
+    // Clean phone number (remove spaces, +, etc.) but keep it as string
+    const cleanPhone = recipient.replace(/[^0-9+]/g, '');
+    
+    // Format the message to match what SmsService expects
+    // The service uses: String.format("Dear Parent, payment of ₹%.2f has been received for %s. Receipt No: %s. Thank you!",
+    const messageText = `Dear Parent, payment of KSh ${amount.toLocaleString('en-KE')} has been received for ${studentName}. Receipt No: TXN-${Date.now()}. Thank you!`;
+    
+    // Create the SMS request matching SmsRequest DTO
+    const smsRequest = {
+      studentId: student.id,
+      paymentTransactionId: paymentTransactionId, // You need to pass this
+      message: messageText,
+      recipientPhone: cleanPhone
+    };
+
+    console.log('📱 Sending SMS with payload:', smsRequest);
+    
+    const response = await transactionApi.post('/sms/send', smsRequest);
+    
+    console.log('✅ SMS sent successfully:', response.data);
+    return true;
+    
+  } catch (error) {
+    console.error('❌ SMS failed:', error);
+    
+    if (error.response) {
+      console.error('Error status:', error.response.status);
+      console.error('Error data:', error.response.data);
+      
+      // Show specific error to user but don't block payment
+      const errorMessage = error.response.data?.message || 
+                          error.response.data?.error || 
+                          'Failed to send SMS';
+      
+      showWarningAlert('SMS Failed', errorMessage);
+    }
+    
+    return false;
+  }
+};
+
+// Handle view transaction details - mobile optimized with fresh term data
+const handleViewTransactionDetails = async (transaction) => {
+  const student = transaction.student;
+  const isMatched = transaction.status === 'MATCHED';
+  const isVerified = transaction.status === 'VERIFIED';
+  const smsSent = transaction.smsSent || false;
+  const issueInfo = extractIssueInfo(transaction);
+  
+  // Fetch fresh term data for the student
+  let hasRealTerms = false;
+  let realTermCount = 0;
+  let termData = null;
+  
+  if (student?.id) {
+    try {
+      const response = await feeManagementApi.get(`/student/${student.id}/term-assignments`);
+      const data = handleResponse(response);
+      
+      // Extract term assignments from different possible response structures
+      if (data && data.data && Array.isArray(data.data.termAssignments)) {
+        termData = data.data.termAssignments;
+      } else if (Array.isArray(data)) {
+        termData = data;
+      } else if (data && Array.isArray(data.termAssignments)) {
+        termData = data.termAssignments;
+      }
+      
+      hasRealTerms = termData && termData.length > 0;
+      realTermCount = termData?.length || 0;
+      
+      console.log('✅ Fetched fresh term data for student:', student.fullName, 'Terms:', realTermCount);
+      
+    } catch (error) {
+      console.error('❌ Error fetching term data for transaction details:', error);
+      // Fall back to cached values if API fails
+      hasRealTerms = student?.hasTermAssignments || false;
+      realTermCount = student?.termAssignmentCount || 0;
+    }
+  }
+
+  showModalWithLockedBackground({
+    title: <div className="flex items-center gap-1 sm:gap-2 justify-center">
+      <Eye className="w-5 h-5 sm:w-6 sm:h-6 text-gray-900" />
+      <span className="text-sm sm:text-base">Transaction Details</span>
+    </div>,
+    html: (
+      <div className="text-center space-y-4 sm:space-y-6 max-h-[60vh] sm:max-h-[70vh] overflow-y-auto px-2 sm:px-4">
+        {/* Transaction Type */}
+        <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-2 mb-3 sm:mb-4">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Banknote className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+            <span className="font-semibold text-blue-700 text-xs sm:text-sm">
+              {isMatched ? 'Auto-Matched' : 'Bank Transaction'}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+            <TransactionStatusBadge status={transaction.status || 'UNVERIFIED'} />
+            {issueInfo.hasIssue && (
+              <IssueTypeBadge issueType={issueInfo.issueType} />
+            )}
+          </div>
+        </div>
+
+        {/* Transaction Details */}
+        <div className="grid grid-cols-2 gap-2 sm:gap-4">
+          <div>
+            <p className="text-[8px] sm:text-xs text-gray-500">Reference</p>
+            <p className="text-[10px] sm:text-sm font-mono font-medium truncate">{transaction.bankReference || 'N/A'}</p>
+          </div>
+          <div>
+            <p className="text-[8px] sm:text-xs text-gray-500">Date</p>
+            <p className="text-[10px] sm:text-sm font-medium">
+              {transaction.transactionDate ? new Date(transaction.transactionDate).toLocaleDateString() : 'N/A'}
+            </p>
+          </div>
+          <div className="col-span-2">
+            <p className="text-[8px] sm:text-xs text-gray-500">Description</p>
+            <div className="mt-1">
+              <TransactionWithIssue transaction={transaction} />
             </div>
-            <div className="flex items-center gap-2">
-              <TransactionStatusBadge status={transaction.status || 'UNVERIFIED'} />
-              {issueInfo.hasIssue && (
-                <IssueTypeBadge issueType={issueInfo.issueType} />
+          </div>
+          <div>
+            <p className="text-[8px] sm:text-xs text-gray-500">Amount</p>
+            <p className="text-sm sm:text-xl font-bold text-gray-900">KSh {transaction.amount?.toLocaleString('en-KE') || '0'}</p>
+          </div>
+          <div>
+            <p className="text-[8px] sm:text-xs text-gray-500">Method</p>
+            <div className="mt-1">
+              <PaymentMethodBadge
+                method={transaction.paymentMethod || getPaymentMethodFromBankTransaction(transaction.description)}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Duplicate Warning */}
+        {issueInfo.issueType === 'DUPLICATE' && (
+          <div className="p-2 sm:p-4 bg-gray-50 border border-gray-200 rounded-lg">
+            <div className="flex items-start gap-2 sm:gap-3">
+              <DatabaseIcon className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 mt-0.5 shrink-0" />
+              <div className="flex-1">
+                <h4 className="font-semibold text-gray-800 mb-1 text-xs sm:text-sm">⚠️ Duplicate Transaction</h4>
+                <p className="text-[10px] sm:text-xs text-gray-700">
+                  This transaction was skipped because it already exists in the database.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* SMS Status */}
+        <div className="p-2 sm:p-3 bg-gray-50 rounded-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1 sm:gap-2">
+              <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4 text-gray-600" />
+              <span className="font-medium text-gray-900 text-xs sm:text-sm">SMS</span>
+            </div>
+            <div className={`px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[8px] sm:text-xs font-medium ${
+              smsSent 
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                : 'bg-amber-100 text-amber-800 border border-amber-200'
+            }`}>
+              {smsSent ? 'Sent' : 'Not Sent'}
+            </div>
+          </div>
+          {smsSent && transaction.smsSentAt && (
+            <p className="text-[8px] sm:text-xs text-gray-500 mt-1 sm:mt-2">
+              Sent: {new Date(transaction.smsSentAt).toLocaleDateString()}
+            </p>
+          )}
+        </div>
+
+        {/* Issue Resolution section */}
+        {issueInfo.hasIssue && transaction.status === 'UNVERIFIED' && issueInfo.issueType !== 'DUPLICATE' && (
+          <div className="p-2 sm:p-4 bg-amber-50 border border-amber-200 rounded-lg">
+            <div className="flex items-start gap-2 sm:gap-3">
+              <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 mt-0.5 shrink-0" />
+              <div className="flex-1">
+                <h4 className="font-semibold text-amber-800 mb-1 text-xs sm:text-sm">This transaction has issues</h4>
+                <p className="text-[10px] sm:text-xs text-amber-700">
+                  Edit the transaction to correct the information.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Student Information - WITH FRESH TERM DATA */}
+        {student && (
+          <div className="p-2 sm:p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-2 mb-2 sm:mb-3">
+              <div className="flex items-center gap-1 sm:gap-2">
+                <ClipboardList className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+                <h4 className="font-semibold text-gray-900 text-xs sm:text-sm">Student</h4>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  MySwal.close();
+                  await handleViewTermAssignments(student);
+                }}
+                className="px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-xs bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
+              >
+                View Terms
+              </button>
+            </div>
+            
+            {/* Basic Student Info */}
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-3">
+              <div>
+                <p className="text-[8px] sm:text-xs text-gray-500">Name</p>
+                <p className="text-[10px] sm:text-sm font-medium truncate">{student.fullName}</p>
+              </div>
+              <div>
+                <p className="text-[8px] sm:text-xs text-gray-500">Class</p>
+                <p className="text-[10px] sm:text-sm font-medium">{student.grade}</p>
+              </div>
+            </div>
+            
+            {/* Term Status - NOW USING FRESH DATA */}
+            <div className="mt-2 p-2 bg-white rounded-lg border border-blue-100">
+              <div className="flex items-center justify-between">
+                <span className="text-[8px] sm:text-xs text-gray-500">Term Status</span>
+                <div className="flex items-center gap-2">
+                  {hasRealTerms ? (
+                    <>
+                      <span className="text-[10px] sm:text-xs font-medium text-emerald-700">
+                        {realTermCount} term{realTermCount !== 1 ? 's' : ''} assigned
+                      </span>
+                      <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-emerald-500" />
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-[10px] sm:text-xs font-medium text-amber-700">
+                        No terms assigned
+                      </span>
+                      <AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4 text-amber-500" />
+                    </>
+                  )}
+                </div>
+              </div>
+              
+              {/* Quick term summary if data available */}
+              {hasRealTerms && termData && (
+                <div className="mt-2 text-[8px] sm:text-xs text-gray-600">
+                  <p>Click "View Terms" to see detailed breakdown</p>
+                </div>
               )}
             </div>
           </div>
-
-          {/* Transaction Details */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-xs text-gray-500 text-center">Reference Number</p>
-              <p className="text-sm font-mono font-medium text-center">{transaction.bankReference || 'N/A'}</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 text-center">Date</p>
-              <p className="text-sm font-medium text-center">
-                {transaction.transactionDate ? new Date(transaction.transactionDate).toLocaleDateString() : 'N/A'}
-              </p>
-            </div>
-            <div className="col-span-2">
-              <p className="text-xs text-gray-500 text-center">Description</p>
-              <div className="flex justify-center">
-                <TransactionWithIssue transaction={transaction} />
-              </div>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 text-center">Amount</p>
-              <p className="text-xl font-bold text-gray-900 text-center">KSh {transaction.amount?.toLocaleString('en-KE') || '0'}</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 text-center">Payment Method</p>
-              <div className="mt-1 flex justify-center">
-                <PaymentMethodBadge
-                  method={transaction.paymentMethod || getPaymentMethodFromBankTransaction(transaction.description)}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Duplicate Warning */}
-          {issueInfo.issueType === 'DUPLICATE' && (
-            <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg">
-              <div className="flex items-start gap-3">
-                <DatabaseIcon className="w-5 h-5 text-gray-600 mt-0.5" />
-                <div>
-                  <h4 className="font-semibold text-gray-800 mb-2 text-center">⚠️ Duplicate Transaction</h4>
-                  <p className="text-sm text-gray-700 text-center">
-                    This transaction was skipped during import because it already exists in the database.
-                    Each transaction reference must be unique.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* SMS Status */}
-          <div className="p-3 bg-gray-50 rounded-lg">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-gray-600" />
-                <span className="font-medium text-gray-900">SMS Notification</span>
-              </div>
-              <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                smsSent 
-                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                  : 'bg-amber-100 text-amber-800 border border-amber-200'
-              }`}>
-                {smsSent ? 'SMS Sent' : 'No SMS Sent'}
-              </div>
-            </div>
-            {smsSent && transaction.smsSentAt && (
-              <p className="text-xs text-gray-500 mt-2 text-center">
-                Sent on: {new Date(transaction.smsSentAt).toLocaleString()}
-              </p>
-            )}
-          </div>
-
-          {/* Show Issue Resolution section */}
-          {issueInfo.hasIssue && transaction.status === 'UNVERIFIED' && issueInfo.issueType !== 'DUPLICATE' && (
-            <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5" />
-                <div>
-                  <h4 className="font-semibold text-amber-800 mb-2 text-center">This transaction has validation issues</h4>
-                  <p className="text-sm text-amber-700 mb-3 text-center">
-                    To resolve this issue:
-                  </p>
-                  <ul className="text-sm text-amber-700 space-y-2">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                      <span>Edit the transaction manually to correct the information</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <User className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
-                      <span>Match it to the correct student manually</span>
-                    </li>
-                    {issueInfo.issueType === 'INVALID' && (
-                      <li className="flex items-start gap-2">
-                        <FileX className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
-                        <span>Fix the invalid data (e.g., correct date format, add missing fields)</span>
-                      </li>
-                    )}
-                    {issueInfo.issueType === 'FORMAT' && (
-                      <li className="flex items-start gap-2">
-                        <Calendar className="w-4 h-4 text-purple-600 mt-0.5 shrink-0" />
-                        <span>Fix the format issue (e.g., correct date/amount format)</span>
-                      </li>
-                    )}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Student Information */}
-          {student && (
-            <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <ClipboardList className="w-5 h-5 text-blue-600" />
-                  <h4 className="font-semibold text-gray-900 text-center">Student Information</h4>
-                </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    MySwal.close();
-                    await handleViewTermAssignments(student);
-                  }}
-                  className="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
-                >
-                  View Term Assignments
-                </button>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <p className="text-xs text-gray-500 text-center">Student Name</p>
-                  <p className="text-sm font-medium text-center">{student.fullName}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500 text-center">Class</p>
-                  <p className="text-sm font-medium text-center">{student.grade}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500 text-center">Term Status</p>
-                  <p className="text-sm font-medium flex items-center gap-2 justify-center">
-                    {student.hasTermAssignments ? (
-                      <>
-                        <CheckCircle className="w-4 h-4 text-emerald-500" />
-                        <span className="text-emerald-700">Valid</span>
-                      </>
-                    ) : (
-                      <>
-                        <AlertTriangle className="w-4 h-4 text-amber-500" />
-                        <span className="text-amber-700">No Terms</span>
-                      </>
-                    )}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500 text-center">Total Terms</p>
-                  <p className="text-sm font-medium text-center">{student.termAssignmentCount || 0}</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      ),
-      width: 900,
-      showConfirmButton: false,
-      showCloseButton: true,
-      customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl',
-        title: 'text-lg font-bold flex items-center gap-2 justify-center',
-        htmlContainer: 'text-center'
-      }
-    });
-  };
+        )}
+      </div>
+    ),
+    showConfirmButton: false,
+    showCloseButton: true,
+    customClass: {
+      popup: 'rounded-xl sm:rounded-2xl border border-gray-200 shadow-xl m-2 sm:m-4 w-full max-w-full sm:max-w-4xl',
+      title: 'text-sm sm:text-lg font-bold flex items-center gap-2 justify-center',
+      htmlContainer: 'text-center max-h-[70vh] overflow-y-auto'
+    }
+  });
+};
 
   // Handle bulk verification
   const handleBulkVerify = async () => {
@@ -2858,7 +2787,6 @@ const handleImportFile = () => {
       return;
     }
 
-    // Check if any selected transactions have validation issues
     const transactionsWithIssues = selectedBankTransactions.filter(t => {
       const issueInfo = extractIssueInfo(t);
       return issueInfo.hasIssue && issueInfo.issueType !== 'DUPLICATE';
@@ -2867,7 +2795,7 @@ const handleImportFile = () => {
     if (transactionsWithIssues.length > 0) {
       const result = await showWarningAlert(
         'Transactions with Issues',
-        `${transactionsWithIssues.length} of the selected transactions have validation issues. These should be fixed before verification.`,
+        `${transactionsWithIssues.length} selected transactions have issues.`,
         {
           text: 'View Issues',
           color: '#f59e0b'
@@ -2876,48 +2804,39 @@ const handleImportFile = () => {
 
       if (result.isConfirmed) {
         const issuesHtml = `
-          <div class="text-center space-y-3 max-w-4xl mx-auto">
-            <h4 class="font-semibold text-amber-800 mb-2 text-center">Transactions with Issues:</h4>
-            <div class="space-y-2 max-h-60 overflow-y-auto">
+          <div class="text-center space-y-2 sm:space-y-3 max-w-full sm:max-w-4xl mx-auto px-2 sm:px-4">
+            <h4 class="font-semibold text-amber-800 mb-2 text-xs sm:text-sm">Transactions with Issues:</h4>
+            <div class="space-y-1 sm:space-y-2 max-h-32 sm:max-h-60 overflow-y-auto">
               ${transactionsWithIssues.slice(0, 10).map((transaction, index) => {
                 const issueInfo = extractIssueInfo(transaction);
                 return `
-                  <div key="${index}" class="p-3 bg-amber-50 rounded-lg border border-amber-200">
-                    <p class="font-medium text-gray-900 text-center">
+                  <div key="${index}" class="p-2 sm:p-3 bg-amber-50 rounded-lg border border-amber-200">
+                    <p class="font-medium text-gray-900 text-xs sm:text-sm">
                       ${transaction.bankReference} - KSh ${transaction.amount?.toLocaleString('en-KE')}
                     </p>
-                    <p class="text-sm text-amber-700 mt-1 text-center">
+                    <p class="text-[10px] sm:text-xs text-amber-700 mt-0.5 sm:mt-1">
                       ${issueInfo.issueMessage}
-                    </p>
-                    <p class="text-xs text-gray-500 mt-1 text-center">
-                      ${issueInfo.originalDescription}
                     </p>
                   </div>
                 `;
               }).join('')}
             </div>
-            ${transactionsWithIssues.length > 10 ? `
-              <p class="text-sm text-gray-500 text-center">
-                Showing 10 of ${transactionsWithIssues.length} transactions with issues
-              </p>
-            ` : ''}
           </div>
         `;
 
         await MySwal.fire({
-          title: <div className="flex items-center gap-2 justify-center">
-            <AlertTriangle className="w-6 h-6 text-amber-600" />
-            <span>Fix Issues Before Verification</span>
+          title: <div className="flex items-center gap-1 sm:gap-2 justify-center">
+            <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-amber-600" />
+            <span className="text-sm sm:text-base">Fix Issues Before Verification</span>
           </div>,
           html: issuesHtml,
           showConfirmButton: true,
           confirmButtonText: 'Understood',
           confirmButtonColor: '#3b82f6',
-          width: 800,
           customClass: {
-            popup: 'rounded-2xl border border-gray-200 shadow-xl',
-            title: 'text-lg font-bold flex items-center gap-2 justify-center',
-            htmlContainer: 'text-center'
+            popup: 'rounded-xl sm:rounded-2xl border border-gray-200 shadow-xl m-2 sm:m-4',
+            title: 'text-sm sm:text-lg font-bold flex items-center gap-2 justify-center',
+            htmlContainer: 'text-center max-h-[70vh] overflow-y-auto'
           }
         });
         
@@ -2927,7 +2846,7 @@ const handleImportFile = () => {
 
     const result = await showConfirmDialog(
       'Bulk Verification',
-      `Verify ${selectedBankTransactions.length} selected bank transaction${selectedBankTransactions.length !== 1 ? 's' : ''}?`,
+      `Verify ${selectedBankTransactions.length} selected transaction${selectedBankTransactions.length !== 1 ? 's' : ''}?`,
       'Verify All',
       'Cancel'
     );
@@ -2944,10 +2863,8 @@ const handleImportFile = () => {
         const response = await transactionApi.post('/bulk-verify', bulkRequest);
         const verifiedTransactions = handleResponse(response);
         
-        // Transform verified transactions
         const transformedVerified = transformTransactionResponse(verifiedTransactions);
         
-        // Update bank statements
         setBankStatements(prev =>
           prev.map(stmt => {
             const verifiedTx = transformedVerified.find(t => t.id === stmt.id);
@@ -2958,7 +2875,7 @@ const handleImportFile = () => {
         setSelectedTransactions([]);
         await fetchStatistics();
         
-        showSuccessAlert('Bulk Verification Complete!', `Successfully verified ${selectedBankTransactions.length} transactions. Statistics have been updated.`);
+        showSuccessAlert('Bulk Verification Complete!', `Successfully verified ${selectedBankTransactions.length} transactions.`);
         
       } catch (error) {
         showErrorAlert('Bulk Verification Failed', error.message || 'There was an error verifying multiple payments.');
@@ -3074,61 +2991,61 @@ const handleImportFile = () => {
   }, [bankStatements]);
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-blue-50/30 p-4 md:p-6">
-      {/* Header */}
+    <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-blue-50/30 p-2 sm:p-4 md:p-6">
+      {/* Header - Mobile Optimized */}
       <motion.header
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="mb-8"
+        className="mb-4 sm:mb-6 md:mb-8"
       >
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-          <div>
-            <div className="flex items-center gap-3">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-6">
+          <div className="w-full sm:w-auto">
+            <div className="flex items-center gap-2 sm:gap-3">
               <button
                 onClick={() => navigate(-1)}
-                className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-1.5 sm:p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">
-                  Bank Transactions & Verification
+              <div className="min-w-0 flex-1">
+                <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-gray-900 truncate">
+                  Bank Transactions
                 </h1>
-                <p className="text-gray-600 mt-1">
-                  Import bank statements, match payments to students, and send SMS notifications
+                <p className="text-xs sm:text-sm text-gray-600 mt-0.5 sm:mt-1 truncate">
+                  Import, match, verify, and send SMS
                 </p>
               </div>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 sm:gap-3 w-full sm:w-auto">
             <button
               onClick={handleImportFile}
-              className="flex items-center justify-center gap-2 bg-linear-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-4 py-3 rounded-xl shadow-lg shadow-blue-400/20 hover:shadow-xl hover:shadow-blue-400/30 transition-all"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 bg-linear-to-rrom-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-3 sm:px-4 py-2 sm:py-3 rounded-xl shadow-lg shadow-blue-400/20 hover:shadow-xl transition-all text-xs sm:text-sm"
             >
-              <Upload className="w-4 h-4" />
-              Import Bank Statement
+              <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
+              Import Statement
             </button>
             <button
               onClick={() => fetchAllData(true)}
               disabled={isLoading}
-              className="flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-700 px-4 py-3 rounded-xl border border-gray-200 shadow-sm disabled:opacity-50 transition-all"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 bg-white hover:bg-gray-50 text-gray-700 px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 shadow-sm disabled:opacity-50 transition-all text-xs sm:text-sm"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-              {isLoading ? 'Refreshing...' : 'Refresh Data'}
+              <RefreshCw className={`w-3 h-3 sm:w-4 sm:h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              {isLoading ? 'Refreshing...' : 'Refresh'}
             </button>
           </div>
         </div>
       </motion.header>
 
-      {/* Statistics */}
+      {/* Statistics - Mobile Optimized Grid */}
       <motion.div
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.1 }}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8"
+        className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-5 mb-4 sm:mb-6 md:mb-8"
       >
         <StatCard
-          label="Unmatched Transactions"
+          label="Unmatched"
           value={backendStats.unverifiedCount || 0}
           icon={AlertCircle}
           color="bg-gradient-to-br from-amber-500 to-amber-600"
@@ -3144,7 +3061,7 @@ const handleImportFile = () => {
           change={0}
         />
         <StatCard
-          label="Verified Payments"
+          label="Verified"
           value={backendStats.verifiedCount || 0}
           icon={ShieldCheck}
           color="bg-gradient-to-br from-emerald-500 to-emerald-600"
@@ -3152,11 +3069,11 @@ const handleImportFile = () => {
           change={0}
         />
         <StatCard
-          label="Total Processed"
+          label="Success Rate"
           value={backendStats.matchRate || "0%"}
           icon={Percent}
           color="bg-gradient-to-br from-purple-500 to-purple-600"
-          trend="Success Rate"
+          trend="Match Rate"
           change={0}
         />
       </motion.div>
@@ -3166,10 +3083,10 @@ const handleImportFile = () => {
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.2 }}
-        className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8"
+        className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 md:gap-5 mb-4 sm:mb-6 md:mb-8"
       >
         <StatCard
-          label="Total Verified Amount"
+          label="Total Verified"
           value={formatAmount(backendStats.totalAmount)}
           icon={DollarSign}
           color="bg-gradient-to-br from-green-500 to-green-600"
@@ -3177,7 +3094,7 @@ const handleImportFile = () => {
           change={0}
         />
         <StatCard
-          label="Today's Verified Amount"
+          label="Today's Verified"
           value={formatAmount(backendStats.todayAmount)}
           icon={Calendar}
           color="bg-gradient-to-br from-cyan-500 to-cyan-600"
@@ -3185,7 +3102,7 @@ const handleImportFile = () => {
           change={0}
         />
         <StatCard
-          label="Total Pending Fees"
+          label="Pending Fees"
           value={formatAmount(backendStats.totalPendingFees)}
           icon={Clock}
           color="bg-gradient-to-br from-orange-500 to-orange-600"
@@ -3194,38 +3111,38 @@ const handleImportFile = () => {
         />
       </motion.div>
 
-      {/* Bulk Validation Section */}
+      {/* Bulk Validation Section - Mobile Optimized */}
       {selectedStudents.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
+          className="mb-4 sm:mb-6"
         >
-          <div className="p-4 bg-linear-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="p-2 bg-white rounded-lg">
-                  <ClipboardCheck className="w-5 h-5 text-blue-600" />
+          <div className="p-3 sm:p-4 bg-linear-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
+            <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-1.5 sm:p-2 bg-white rounded-lg">
+                  <ClipboardCheck className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-blue-900 text-center">Bulk Student Validation</h3>
-                  <p className="text-sm text-blue-700 text-center">
-                    {selectedStudents.length} student{selectedStudents.length > 1 ? 's' : ''} selected for validation
+                  <h3 className="font-semibold text-blue-900 text-xs sm:text-sm">Bulk Validation</h3>
+                  <p className="text-[10px] sm:text-xs text-blue-700">
+                    {selectedStudents.length} student{selectedStudents.length > 1 ? 's' : ''} selected
                   </p>
                 </div>
               </div>
-              <div className="flex gap-3">
+              <div className="flex gap-2 w-full xs:w-auto">
                 <button
                   onClick={handleBulkValidate}
                   disabled={isLoading}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors flex items-center gap-2"
+                  className="flex-1 xs:flex-none px-3 sm:px-4 py-1.5 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm"
                 >
-                  <CheckCircle className="w-4 h-4" />
-                  Validate Students
+                  <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
+                  Validate
                 </button>
                 <button
                   onClick={() => setSelectedStudents([])}
-                  className="px-4 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="px-3 sm:px-4 py-1.5 sm:py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors text-xs sm:text-sm"
                 >
                   Clear
                 </button>
@@ -3235,50 +3152,51 @@ const handleImportFile = () => {
         </motion.div>
       )}
 
-      {/* Issue Statistics for Unmatched Tab */}
+      {/* Issue Statistics for Unmatched Tab - Mobile Optimized */}
       {activeTab === 'unverified' && issueStatistics.total > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
+          className="mb-4 sm:mb-6"
         >
-          <div className="p-4 bg-linear-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-white rounded-lg">
-                  <AlertTriangle className="w-5 h-5 text-amber-600" />
+          <div className="p-3 sm:p-4 bg-linear-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200">
+            <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 sm:p-2 bg-white rounded-lg">
+                  <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-amber-900 text-center">Transactions with Issues</h3>
-                  <p className="text-sm text-amber-700 text-center">
-                    {issueStatistics.total} transaction{issueStatistics.total !== 1 ? 's' : ''} have validation issues that need attention
+                  <h3 className="font-semibold text-amber-900 text-xs sm:text-sm">Transactions with Issues</h3>
+                  <p className="text-[10px] sm:text-xs text-amber-700">
+                    {issueStatistics.total} transaction{issueStatistics.total !== 1 ? 's' : ''} need attention
                   </p>
                 </div>
               </div>
-              <div className="px-3 py-1.5 bg-amber-100 text-amber-800 rounded-lg text-sm font-medium">
+              <div className="px-2 sm:px-3 py-1 bg-amber-100 text-amber-800 rounded-lg text-[10px] sm:text-xs font-medium">
                 Imported with Issues
               </div>
             </div>
             
-            <div className="grid grid-cols-5 gap-3">
-              <div className="p-3 bg-white rounded-lg border border-amber-100">
-                <p className="text-xs text-gray-500 text-center">Total Issues</p>
-                <p className="text-xl font-bold text-amber-800 text-center">{issueStatistics.total}</p>
+            {/* 5-column grid on mobile becomes scrollable if needed */}
+            <div className="grid grid-cols-5 gap-1 sm:gap-3 overflow-x-auto pb-1">
+              <div className="p-1.5 sm:p-3 bg-white rounded-lg border border-amber-100 min-w-15 sm:min-w-0">
+                <p className="text-[8px] sm:text-xs text-gray-500">Total</p>
+                <p className="text-xs sm:text-xl font-bold text-amber-800">{issueStatistics.total}</p>
               </div>
               {Object.entries(issueStatistics.byType).map(([type, count]) => (
-                <div key={type} className={`p-3 bg-white rounded-lg border ${
-                  type === 'DUPLICATE' ? 'border-gray-100 text-gray-800' :
-                  type === 'INVALID' ? 'border-rose-100 text-rose-800' :
-                  type === 'FORMAT' ? 'border-purple-100 text-purple-800' :
-                  'border-amber-100 text-amber-800'
+                <div key={type} className={`p-1.5 sm:p-3 bg-white rounded-lg border min-w-15 sm:min-w-0 ${
+                  type === 'DUPLICATE' ? 'border-gray-100' :
+                  type === 'INVALID' ? 'border-rose-100' :
+                  type === 'FORMAT' ? 'border-purple-100' :
+                  'border-amber-100'
                 }`}>
-                  <p className="text-xs text-gray-500 text-center">
-                    {type === 'DUPLICATE' ? 'Duplicate' :
-                     type === 'INVALID' ? 'Invalid' :
-                     type === 'FORMAT' ? 'Format' :
-                     'Unmatched'}
+                  <p className="text-[8px] sm:text-xs text-gray-500">
+                    {type === 'DUPLICATE' ? 'Dup' :
+                     type === 'INVALID' ? 'Inv' :
+                     type === 'FORMAT' ? 'Fmt' :
+                     'Unmt'}
                   </p>
-                  <p className="text-xl font-bold text-center">{count}</p>
+                  <p className="text-xs sm:text-xl font-bold text-center">{count}</p>
                 </div>
               ))}
             </div>
@@ -3286,64 +3204,103 @@ const handleImportFile = () => {
         </motion.div>
       )}
 
-      {/* Tabs */}
-      <div className="mb-6">
-        <div className="flex border-b border-gray-200">
-          {[
-            { id: 'unverified', label: 'Unmatched', icon: Unlink },
-            { id: 'matched', label: 'Auto-Matched', icon: Link },
-            { id: 'verified', label: 'Verified', icon: ShieldCheck },
-            { id: 'all', label: 'All Transactions', icon: Database }
-          ].map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors relative ${
-                activeTab === tab.id
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              <tab.icon className="w-4 h-4" />
-              {tab.label}
-              {activeTab === 'unverified' && tab.id === 'unverified' && issueStatistics.total > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-rose-500 text-white text-xs rounded-full flex items-center justify-center">
-                  {issueStatistics.total}
-                </span>
+{/* Tabs - Mobile Optimized with Icons and Descriptions */}
+<div className="mb-4 sm:mb-6 overflow-x-auto">
+  <div className="flex border-b border-gray-200 min-w-max sm:min-w-0">
+    {[
+      { 
+        id: 'unverified', 
+        label: 'Unmatched', 
+        icon: Unlink,
+        description: 'Need manual matching'
+      },
+      { 
+        id: 'matched', 
+        label: 'Matched', 
+        icon: Link,
+        description: 'Auto-matched by system'
+      },
+      { 
+        id: 'verified', 
+        label: 'Verified', 
+        icon: ShieldCheck,
+        description: 'Manually verified'
+      },
+      { 
+        id: 'all', 
+        label: 'All', 
+        icon: Database,
+        description: 'Complete history'
+      }
+    ].map(tab => (
+      <button
+        key={tab.id}
+        onClick={() => setActiveTab(tab.id)}
+        className={`flex-1 min-w-32.5 sm:min-w-0 px-2 sm:px-4 py-2 sm:py-3 border-b-2 transition-all relative group ${
+          activeTab === tab.id
+            ? 'border-blue-500 text-blue-600'
+            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+        }`}
+      >
+        <div className="flex flex-col items-center gap-0.5 sm:gap-1">
+          {/* Top row with icon, label and badge */}
+          <div className="flex items-center justify-center gap-1 sm:gap-2 w-full">
+            <tab.icon className={`w-3 h-3 sm:w-4 sm:h-4 ${
+              activeTab === tab.id ? 'text-blue-600' : 'text-gray-500'
+            }`} />
+            
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <span className="text-xs sm:text-sm font-medium">{tab.label}</span>
+              
+              {/* Pill-shaped badge for Unmatched Tab - Positioned next to label */}
+              {tab.id === 'unverified' && issueStatistics.total > 0 && (
+                <div className="inline-flex items-center justify-center min-w-5 sm:min-w-6 h-4 sm:h-5 px-1.5 sm:px-2 rounded-full bg-linear-to-r from-rose-500 to-rose-600 text-white text-[8px] sm:text-xs font-bold shadow-sm">
+                  {issueStatistics.total > 99 ? '99+' : issueStatistics.total}
+                </div>
               )}
-            </button>
-          ))}
+            </div>
+          </div>
+          
+          {/* Description line */}
+          <span className={`text-[8px] sm:text-[10px] ${
+            activeTab === tab.id ? 'text-blue-500' : 'text-gray-400'
+          }`}>
+            {tab.description}
+          </span>
         </div>
-      </div>
+      </button>
+    ))}
+  </div>
+</div>
 
-      {/* Issue Filter for Unmatched Tab */}
+      {/* Issue Filter for Unmatched Tab - Mobile Optimized */}
       {activeTab === 'unverified' && issueStatistics.total > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
+          className="mb-4 sm:mb-6 overflow-x-auto"
         >
-          <div className="flex flex-wrap items-center gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
-            <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-gray-600" />
-              <span className="text-sm font-medium text-gray-700 text-center">Filter by Issue Type:</span>
+          <div className="flex items-center gap-2 p-2 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 min-w-max sm:min-w-0">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              <Filter className="w-3 h-3 sm:w-4 sm:h-4 text-gray-600" />
+              <span className="text-[10px] sm:text-sm font-medium text-gray-700">Filter:</span>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1 sm:gap-2">
               <button
                 onClick={() => setIssueFilter('ALL')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-sm font-medium whitespace-nowrap transition-colors ${
                   issueFilter === 'ALL'
                     ? 'bg-blue-600 text-white'
                     : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                 }`}
               >
-                All Issues ({issueStatistics.total})
+                All ({issueStatistics.total})
               </button>
               {Object.entries(issueStatistics.byType).map(([type, count]) => (
                 <button
                   key={type}
                   onClick={() => setIssueFilter(type)}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+                  className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-sm font-medium whitespace-nowrap flex items-center gap-1 transition-colors ${
                     issueFilter === type
                       ? type === 'DUPLICATE' ? 'bg-gray-600 text-white' :
                         type === 'INVALID' ? 'bg-rose-600 text-white' :
@@ -3355,25 +3312,31 @@ const handleImportFile = () => {
                         'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'
                   }`}
                 >
-                  {type === 'DUPLICATE' && <DatabaseIcon className="w-3 h-3" />}
-                  {type === 'INVALID' && <FileX className="w-3 h-3" />}
-                  {type === 'FORMAT' && <Calendar className="w-3 h-3" />}
-                  {type === 'UNMATCHED' && <User className="w-3 h-3" />}
-                  {type === 'DUPLICATE' ? 'Duplicate' :
-                   type === 'INVALID' ? 'Invalid' :
-                   type === 'FORMAT' ? 'Format' :
-                   'Unmatched'} ({count})
+                  <span className="hidden xs:inline">
+                    {type === 'DUPLICATE' ? 'Duplicate' :
+                     type === 'INVALID' ? 'Invalid' :
+                     type === 'FORMAT' ? 'Format' :
+                     'Unmatched'}
+                  </span>
+                  <span className="xs:hidden">
+                    {type === 'DUPLICATE' ? 'Dup' :
+                     type === 'INVALID' ? 'Inv' :
+                     type === 'FORMAT' ? 'Fmt' :
+                     'Unmt'}
+                  </span>
+                  ({count})
                 </button>
               ))}
               <button
                 onClick={() => setIssueFilter('NO_ISSUE')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-sm font-medium whitespace-nowrap transition-colors ${
                   issueFilter === 'NO_ISSUE'
                     ? 'bg-gray-600 text-white'
                     : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                 }`}
               >
-                No Issues ({issueStatistics.noIssue || 0})
+                <span className="hidden xs:inline">No Issues</span>
+                <span className="xs:hidden">None</span> ({issueStatistics.noIssue || 0})
               </button>
             </div>
           </div>
@@ -3385,39 +3348,31 @@ const handleImportFile = () => {
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.2 }}
-        className="bg-white rounded-2xl shadow-lg border border-gray-100 mb-6 h-[calc(100vh-280px)] flex flex-col"
+        className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 mb-4 sm:mb-6 h-[calc(100vh-200px)] sm:h-[calc(100vh-250px)] flex flex-col"
       >
         {/* Filters and Search */}
-        <div className="p-6 border-b border-gray-100">
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900">
+        <div className="p-3 sm:p-6 border-b border-gray-100">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-6">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-sm sm:text-xl font-bold text-gray-900 truncate">
                 {activeTab === 'unverified' ? 'Unmatched Transactions' :
-                 activeTab === 'matched' ? 'Auto-Matched Transactions' :
+                 activeTab === 'matched' ? 'Matched Transactions' :
                  activeTab === 'verified' ? 'Verified Payments' : 'All Transactions'}
               </h2>
-              <p className="text-sm text-gray-600 mt-1">
-                {activeTab === 'unverified' ? 'Bank transactions that need manual matching to students' :
-                 activeTab === 'matched' ? 'Transactions automatically matched by the system algorithm' :
-                 activeTab === 'verified' ? 'Manually verified payments with student records' :
-                 'Complete transaction history'}
-                {activeTab === 'unverified' && issueFilter !== 'ALL' && (
-                  <span className="ml-2 font-medium">
-                    • Showing {issueFilter === 'INVALID' ? 'Invalid' :
-                              issueFilter === 'UNMATCHED' ? 'Unmatched' :
-                              issueFilter === 'FORMAT' ? 'Format' :
-                              'No Issue'} transactions
-                  </span>
-                )}
+              <p className="text-[10px] sm:text-sm text-gray-600 mt-0.5 sm:mt-1 truncate">
+                {activeTab === 'unverified' ? 'Need manual matching' :
+                 activeTab === 'matched' ? 'Auto-matched by system' :
+                 activeTab === 'verified' ? 'Manually verified' :
+                 'Complete history'}
               </p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-              <div className="relative flex-1 min-w-75">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <div className="flex flex-col xs:flex-row gap-2 w-full lg:w-auto">
+              <div className="relative flex-1 min-w-0">
+                <Search className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-3 h-3 sm:w-4 sm:h-4 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="Search by student name, bank reference, or amount..."
-                  className="pl-10 pr-4 py-2.5 w-full border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-gray-50"
+                  placeholder="Search..."
+                  className="pl-7 sm:pl-10 pr-2 sm:pr-4 py-1.5 sm:py-2.5 w-full border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm bg-gray-50"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -3425,41 +3380,41 @@ const handleImportFile = () => {
             </div>
           </div>
 
-          {/* Bulk Actions Bar */}
+          {/* Bulk Actions Bar - Mobile Optimized */}
           {activeTab === 'unverified' && selectedTransactions.length > 0 && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-4 p-4 bg-linear-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200"
+              className="mt-3 sm:mt-4 p-2 sm:p-4 bg-linear-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200"
             >
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <CheckSquare className="w-5 h-5 text-blue-600" />
-                    <span className="text-sm font-semibold text-blue-900">
-                      {selectedTransactions.length} transaction{selectedTransactions.length > 1 ? 's' : ''} selected
+              <div className="flex flex-col xs:flex-row items-center justify-between gap-2 sm:gap-4">
+                <div className="flex items-center gap-2 sm:gap-4">
+                  <div className="flex items-center gap-1 sm:gap-2">
+                    <CheckSquare className="w-3 h-3 sm:w-4 sm:h-4 text-blue-600" />
+                    <span className="text-xs sm:text-sm font-semibold text-blue-900">
+                      {selectedTransactions.length} selected
                     </span>
                   </div>
-                  <span className="text-sm text-blue-700">
-                    Total amount: KSh {bankStatements
+                  <span className="text-[10px] sm:text-xs text-blue-700 truncate">
+                    KSh {bankStatements
                       .filter(stmt => selectedTransactions.includes(stmt.id))
                       .reduce((sum, stmt) => sum + (stmt.amount || 0), 0)
                       .toLocaleString('en-KE')}
                   </span>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1 sm:gap-2">
                   <button
                     onClick={handleBulkVerify}
-                    className="px-4 py-2 bg-emerald-600 text-white text-sm rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-2"
+                    className="px-2 sm:px-4 py-1 sm:py-2 bg-emerald-600 text-white text-[10px] sm:text-sm rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-1"
                   >
-                    <Check className="w-4 h-4" />
-                    Bulk Verify & Send SMS
+                    <Check className="w-3 h-3 sm:w-4 sm:h-4" />
+                    Verify
                   </button>
                   <button
                     onClick={() => setSelectedTransactions([])}
-                    className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+                    className="px-2 sm:px-4 py-1 sm:py-2 text-[10px] sm:text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
                   >
-                    Clear Selection
+                    Clear
                   </button>
                 </div>
               </div>
@@ -3467,34 +3422,33 @@ const handleImportFile = () => {
           )}
         </div>
 
-        {/* Table Container with Scroll */}
+        {/* Table Container with Scroll - Mobile Optimized */}
         <div className="flex-1 overflow-hidden">
           {isTableLoading ? (
             <div className="h-full flex items-center justify-center">
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="flex flex-col items-center gap-4"
+                className="flex flex-col items-center gap-2 sm:gap-4"
               >
                 <div className="relative">
-                  <div className="w-16 h-16 border-4 border-blue-200 rounded-full"></div>
-                  <div className="absolute top-0 left-0 w-16 h-16 border-4 border-blue-600 rounded-full animate-spin border-t-transparent"></div>
+                  <div className="w-8 h-8 sm:w-12 sm:h-12 border-2 sm:border-4 border-blue-200 rounded-full"></div>
+                  <div className="absolute top-0 left-0 w-8 h-8 sm:w-12 sm:h-12 border-2 sm:border-4 border-blue-600 rounded-full animate-spin border-t-transparent"></div>
                 </div>
                 <div className="text-center">
-                  <p className="text-lg font-semibold text-gray-900">Loading {activeTab} transactions...</p>
-                  <p className="text-sm text-gray-600 mt-1">Fetching data from server</p>
+                  <p className="text-xs sm:text-sm font-semibold text-gray-900">Loading...</p>
                 </div>
               </motion.div>
             </div>
           ) : (
             <div className="h-full overflow-auto">
-              <table className="w-full min-w-300">
+              <table className="w-full min-w-200 sm:min-w-full">
                 <thead className="bg-gray-50 sticky top-0 z-10">
                   <tr>
-                    {/* Conditional Checkbox Column - Column 0 */}
+                    {/* Conditional Checkbox Column */}
                     {activeTab === 'unverified' && (
-                      <th className="px-6 py-4 text-left">
-                        <div className="flex items-center gap-3">
+                      <th className="px-2 sm:px-6 py-2 sm:py-4 text-left">
+                        <div className="flex items-center gap-1 sm:gap-3">
                           <input
                             type="checkbox"
                             checked={selectedTransactions.length === filteredTransactions.pageData.filter(t => 
@@ -3505,28 +3459,28 @@ const handleImportFile = () => {
                             onChange={toggleSelectAll}
                             className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                           />
-                          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Select</span>
+                          <span className="text-[8px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:inline">Select</span>
                         </div>
                       </th>
                     )}
-                    {/* Transaction Details - Column 1/2 */}
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider min-w-62.5">
-                      Transaction Details
+                    {/* Transaction Details */}
+                    <th className="px-2 sm:px-6 py-2 sm:py-4 text-left text-[8px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                      Details
                     </th>
-                    {/* Amount & Method - Column 2/3 */}
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider min-w-45">
-                      Amount & Method
+                    {/* Amount & Method */}
+                    <th className="px-2 sm:px-6 py-2 sm:py-4 text-left text-[8px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                      Amount
                     </th>
-                    {/* Status - Column 3/4 */}
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider min-w-40">
+                    {/* Status */}
+                    <th className="px-2 sm:px-6 py-2 sm:py-4 text-left text-[8px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">
                       Status
                     </th>
-                    {/* Issue Details / Student Match - Column 4/5 */}
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider min-w-55">
-                      {activeTab === 'unverified' ? 'Issue Details' : 'Student Match'}
+                    {/* Issue / Student */}
+                    <th className="px-2 sm:px-6 py-2 sm:py-4 text-left text-[8px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                      {activeTab === 'unverified' ? 'Issue' : 'Student'}
                     </th>
-                    {/* Actions - Column 5/6 */}
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider min-w-75">
+                    {/* Actions */}
+                    <th className="px-2 sm:px-6 py-2 sm:py-4 text-left text-[8px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
@@ -3547,9 +3501,9 @@ const handleImportFile = () => {
                         animate={{ opacity: 1, y: 0 }}
                         className="hover:bg-gray-50 transition-colors"
                       >
-                        {/* Conditional Checkbox Column - Column 0 */}
+                        {/* Checkbox Column */}
                         {activeTab === 'unverified' && (
-                          <td className="px-6 py-4">
+                          <td className="px-2 sm:px-6 py-2 sm:py-4">
                             <input
                               type="checkbox"
                               checked={selectedTransactions.includes(transaction.id)}
@@ -3560,255 +3514,193 @@ const handleImportFile = () => {
                           </td>
                         )}
                         
-                        {/* Transaction Details Column - Column 1/2 */}
-                        <td className="px-6 py-4">
-                          <div className="space-y-2">
-                            <div className="flex items-start gap-3">
-                              <Banknote className="w-5 h-5 text-blue-500 mt-0.5 shrink-0" />
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-gray-900 truncate">
-                                  {issueInfo.originalDescription || 'No description'}
-                                </p>
-                              </div>
+                        {/* Transaction Details */}
+                        <td className="px-2 sm:px-6 py-2 sm:py-4">
+                          <div className="space-y-1 sm:space-y-2">
+                            <div className="flex items-start gap-1 sm:gap-2">
+                              <Banknote className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500 mt-0.5 shrink-0" />
+                              <p className="text-[10px] sm:text-sm font-medium text-gray-900 truncate max-w-25 sm:max-w-none">
+                                {issueInfo.originalDescription?.substring(0, 30) || 'No description'}
+                              </p>
                             </div>
-                            <div className="mt-2 space-y-1">
-                              <div className="flex items-center gap-2 text-xs text-gray-600">
-                                <Calendar className="w-3 h-3" />
+                            <div className="flex flex-col gap-0.5 sm:gap-1">
+                              <div className="flex items-center gap-1 text-[8px] sm:text-xs text-gray-600">
+                                <Calendar className="w-2 h-2 sm:w-3 sm:h-3" />
                                 <span>
                                   {transaction.transactionDate 
-                                    ? new Date(transaction.transactionDate).toLocaleDateString('en-KE', {
-                                        day: '2-digit',
-                                        month: 'short',
-                                        year: 'numeric'
-                                      })
-                                    : 'Date N/A'
+                                    ? new Date(transaction.transactionDate).toLocaleDateString()
+                                    : 'N/A'
                                   }
                                 </span>
                               </div>
-                              <div className="flex items-center gap-2 text-xs">
-                                <FileText className="w-3 h-3 text-gray-500" />
-                                <code className="text-xs font-mono text-gray-700 bg-gray-100 px-2 py-1 rounded truncate max-w-50">
-                                  {transaction.bankReference || 'No Ref'}
-                                </code>
-                              </div>
+                              <code className="text-[8px] sm:text-xs font-mono text-gray-700 bg-gray-100 px-1 py-0.5 rounded truncate max-w-20 sm:max-w-30">
+                                {transaction.bankReference || 'No Ref'}
+                              </code>
                             </div>
                           </div>
                         </td>
                         
-                        {/* Amount & Method Column - Column 2/3 */}
-                        <td className="px-6 py-4">
-                          <div className="space-y-2">
-                            <p className="text-lg font-bold text-gray-900">KSh {transaction.amount?.toLocaleString('en-KE') || '0'}</p>
-                            <div className="mt-1">
-                              <PaymentMethodBadge
-                                method={transaction.paymentMethod || getPaymentMethodFromBankTransaction(transaction.description)}
-                              />
-                            </div>
-                            {smsSent && (
-                              <div className="flex items-center gap-1 text-xs text-emerald-600 mt-2">
-                                <MessageSquare className="w-3 h-3" />
-                                SMS Sent
-                              </div>
-                            )}
+                        {/* Amount & Method */}
+                        <td className="px-2 sm:px-6 py-2 sm:py-4">
+                          <div className="space-y-1 sm:space-y-2">
+                            <p className="text-xs sm:text-sm font-bold text-gray-900">
+                              KSh {transaction.amount?.toLocaleString('en-KE') || '0'}
+                            </p>
+                            <PaymentMethodBadge
+                              method={transaction.paymentMethod || getPaymentMethodFromBankTransaction(transaction.description)}
+                            />
                           </div>
                         </td>
                         
-                        {/* Status Column - Column 3/4 */}
-                        <td className="px-6 py-4">
-                          <div className="space-y-2">
+                        {/* Status */}
+                        <td className="px-2 sm:px-6 py-2 sm:py-4">
+                          <div className="space-y-1 sm:space-y-2">
                             <TransactionStatusBadge
                               status={transaction.status || 'UNVERIFIED'}
                             />
-                            {isVerified && transaction.verifiedAt && (
-                              <p className="text-xs text-gray-500 mt-2">
-                                Verified: {new Date(transaction.verifiedAt).toLocaleDateString()}
-                              </p>
-                            )}
-                            {isMatched && transaction.matchedAt && (
-                              <p className="text-xs text-gray-500 mt-2">
-                                Auto-matched: {new Date(transaction.matchedAt).toLocaleDateString()}
-                              </p>
-                            )}
                             {issueInfo.hasIssue && (
-                              <div className="mt-2">
+                              <div className="mt-1">
                                 <IssueTypeBadge issueType={issueInfo.issueType} />
                               </div>
                             )}
                           </div>
                         </td>
                         
-                        {/* Issue Details / Student Match Column - Column 4/5 */}
-                        <td className="px-6 py-4">
+                        {/* Issue / Student */}
+                        <td className="px-2 sm:px-6 py-2 sm:py-4">
                           {activeTab === 'unverified' && issueInfo.hasIssue ? (
-                            <div className="space-y-3">
-                              <div className="flex items-center justify-between">
-                                <p className="text-sm font-semibold text-gray-900">
-                                  {issueInfo.issueType === 'INVALID' ? 'Invalid Transaction' :
-                                   issueInfo.issueType === 'FORMAT' ? 'Format Issue' :
-                                   'Unmatched Transaction'}
-                                </p>
-                                {issueInfo.issueType === 'INVALID' && (
-                                  <span className="text-xs font-medium text-rose-700">⚠️ Requires Fixing</span>
-                                )}
-                              </div>
-                              
-                              {/* Show the full issue description */}
-                              <div className={`p-3 rounded-lg border ${
-                                issueInfo.issueType === 'INVALID' ? 'bg-rose-50 border-rose-200' :
-                                issueInfo.issueType === 'FORMAT' ? 'bg-purple-50 border-purple-200' :
-                                'bg-amber-50 border-amber-200'
-                              }`}>
-                                <div className="flex items-start gap-3">
-                                  <div className={`p-1.5 rounded-md bg-white border ${
-                                    issueInfo.issueType === 'INVALID' ? 'border-rose-200' :
-                                    issueInfo.issueType === 'FORMAT' ? 'border-purple-200' :
-                                    'border-amber-200'
-                                  }`}>
-                                    {issueInfo.issueType === 'INVALID' ? (
-                                      <FileX className="w-4 h-4 text-rose-600" />
-                                    ) : issueInfo.issueType === 'FORMAT' ? (
-                                      <Calendar className="w-4 h-4 text-purple-600" />
-                                    ) : (
-                                      <User className="w-4 h-4 text-amber-600" />
-                                    )}
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-medium text-gray-900 mb-1">{issueInfo.issueMessage}</p>
-                                    {transaction.notes && (
-                                      <p className="text-xs text-gray-600 mt-1">{transaction.notes}</p>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                              
-                              {issueInfo.issueType === 'INVALID' && (
-                                <div className="mt-2 p-2 bg-rose-50 rounded border border-rose-200">
-                                  <p className="text-xs text-rose-700 font-medium">
-                                    Fix required before matching
-                                  </p>
-                                  <p className="text-xs text-rose-600 mt-1">
-                                    Edit transaction to fix the issue
-                                  </p>
-                                </div>
-                              )}
+                            <div className="space-y-1 sm:space-y-2">
+                              <p className="text-[10px] sm:text-xs font-semibold text-gray-900">
+                                {issueInfo.issueType === 'INVALID' ? 'Invalid' :
+                                 issueInfo.issueType === 'FORMAT' ? 'Format' :
+                                 'Unmatched'}
+                              </p>
+                              <p className="text-[8px] sm:text-xs text-gray-600 truncate max-w-25 sm:max-w-37.5">
+                                {issueInfo.issueMessage}
+                              </p>
                             </div>
                           ) : student ? (
-                            <div className="space-y-2">
-                              <div className="flex items-center justify-between">
-                                <p className="font-medium text-gray-900 truncate">{student.fullName}</p>
+                            <div className="space-y-1 sm:space-y-2">
+                              <div className="flex items-center gap-1">
+                                <p className="text-[10px] sm:text-xs font-medium text-gray-900 truncate max-w-20 sm:max-w-30">
+                                  {student.fullName}
+                                </p>
                                 <button
                                   onClick={() => handleViewTermAssignments(student)}
-                                  className="p-1 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                                  title="View Term Assignments"
+                                  className="p-0.5 text-blue-600 hover:bg-blue-50 rounded"
                                 >
-                                  <BookOpen className="w-4 h-4" />
+                                  <BookOpen className="w-2 h-2 sm:w-3 sm:h-3" />
                                 </button>
                               </div>
-                              <p className="text-sm text-gray-600">{student.grade}</p>
-                              <p className="text-xs text-gray-500 truncate">{student.phone || student.contact || 'No phone'}</p>
-                              {student.pendingAmount > 0 && (
-                                <p className="text-xs text-amber-600 mt-2 font-medium">
-                                  Pending: KSh {student.pendingAmount.toLocaleString('en-KE')}
-                                </p>
-                              )}
+                              <p className="text-[8px] sm:text-xs text-gray-600 truncate">{student.grade}</p>
                             </div>
                           ) : (
-                            <div className="text-center py-2">
-                              <Unlink className="w-4 h-4 text-gray-400 mx-auto mb-1" />
-                              <p className="text-xs text-gray-500">Not matched</p>
+                            <div className="flex items-center gap-1">
+                              <Unlink className="w-2 h-2 sm:w-3 sm:h-3 text-gray-400" />
+                              <p className="text-[8px] sm:text-xs text-gray-500">No match</p>
                             </div>
                           )}
                         </td>
                         
-                        {/* Actions Column - Column 5/6 */}
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-3">
-                            {/* Case 1: Unverified transactions */}
-                            {isUnverified && (
-                              <>
-                                <motion.button
-                                  whileHover={{ scale: 1.05 }}
-                                  whileTap={{ scale: 0.95 }}
-                                  onClick={() => handleEditPaymentRecord(transaction, true)}
-                                  className={`p-2 rounded-lg transition-colors ${
-                                    issueInfo.hasIssue && issueInfo.issueType === 'INVALID'
-                                      ? 'bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-not-allowed opacity-50'
-                                      : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
-                                  }`}
-                                  title={
-                                    issueInfo.hasIssue && issueInfo.issueType === 'INVALID'
-                                      ? 'Fix issue before matching'
-                                      : 'Verify Payment'
-                                  }
-                                  disabled={issueInfo.hasIssue && issueInfo.issueType === 'INVALID'}
-                                >
-                                  <Check className="w-4 h-4" />
-                                </motion.button>
-                                <motion.button
-                                  whileHover={{ scale: 1.05 }}
-                                  whileTap={{ scale: 0.95 }}
-                                  onClick={() => handleDeleteTransaction(transaction.id)}
-                                  className="p-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-lg transition-colors"
-                                  title="Delete Transaction"
-                                >
-                                  <X className="w-4 h-4" />
-                                </motion.button>
-                              </>
-                            )}
+                    {/* Actions - Mobile Optimized */}
+                    <td className="px-2 sm:px-6 py-3 sm:py-4">
+                      <div className="flex items-center gap-1 sm:gap-2">
+                        {/* Case 1: Unverified/Pending transactions - Show verify button only */}
+                        {(transaction.status === 'UNVERIFIED' || transaction.status === 'PENDING') && (
+                          <button
+                            onClick={() => handleEditPaymentRecord(transaction, true)}
+                            className={`p-1.5 sm:p-2 rounded-lg ${
+                              issueInfo.hasIssue && issueInfo.issueType === 'INVALID'
+                                ? 'bg-rose-50 text-rose-600 opacity-50 cursor-not-allowed'
+                                : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
+                            }`}
+                            disabled={issueInfo.hasIssue && issueInfo.issueType === 'INVALID'}
+                            title={issueInfo.hasIssue && issueInfo.issueType === 'INVALID' 
+                              ? 'Cannot verify - Fix issue first' 
+                              : 'Verify and match this transaction to a student'}
+                          >
+                            <Check className="w-3 h-3 sm:w-4 sm:h-4" />
+                          </button>
+                        )}
+                        
+                        {/* Case 2: MATCHED transactions - Show auto-matched indicator */}
+                        {transaction.status === 'MATCHED' && (
+                          <>
+                            <div className="hidden sm:flex items-center gap-2 mr-2">
+                              <div className="relative">
+                                <Circle className="w-5 h-5 text-blue-500 absolute" />
+                                <CheckCircle2 className="w-5 h-5 text-blue-500" fill="#3b82f6" fillOpacity={0.2} />
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="text-xs font-medium text-blue-700">Auto-Matched</span>
+                                <span className="text-[10px] text-gray-500">System Verified</span>
+                              </div>
+                            </div>
+                            <div className="sm:hidden">
+                              <CheckCircle2 className="w-4 h-4 text-blue-500" />
+                            </div>
                             
-                            {/* Case 2: Matched OR Verified transactions */}
-                            {(isMatched || isVerified) && (
-                              <>
-                                <div className="flex items-center gap-2 mr-2">
-                                  <div className="relative">
-                                    <Circle className="w-6 h-6 text-emerald-500 absolute" />
-                                    <CheckCircle2 className="w-6 h-6 text-emerald-500" fill="#10b981" fillOpacity={0.2} />
-                                  </div>
-                                  <div className="flex flex-col">
-                                    <span className="text-xs font-medium text-emerald-700">
-                                      {isMatched ? 'Auto-Matched' : 'Verified'}
-                                    </span>
-                                    {isMatched && (
-                                      <span className="text-xs text-gray-500">System Auto-Verified</span>
-                                    )}
-                                  </div>
-                                </div>
-                                
-                                <motion.button
-                                  whileHover={{ scale: 1.05 }}
-                                  whileTap={{ scale: 0.95 }}
-                                  onClick={() => handleDownloadReceipt(transaction.id)}
-                                  className="p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
-                                  title="Download Receipt"
-                                >
-                                  <Download className="w-4 h-4" />
-                                </motion.button>
-                                
-                                <div className={`flex items-center gap-1 px-3 py-1 rounded-lg ${
-                                  smsSent 
-                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
-                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
-                                }`}>
-                                  <MessageSquare className="w-4 h-4" />
-                                  <span className="text-xs font-medium">
-                                    {smsSent ? 'SMS Sent' : 'No SMS'}
-                                  </span>
-                                </div>
-                              </>
-                            )}
-                            
-                            {/* Always show View Details button */}
-                            <motion.button
-                              whileHover={{ scale: 1.05 }}
-                              whileTap={{ scale: 0.95 }}
-                              onClick={() => handleViewTransactionDetails(transaction)}
-                              className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
-                              title="View Details"
+                            <button
+                              onClick={() => handleDownloadReceipt(transaction.id)}
+                              className="p-1 sm:p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg"
+                              title="Download Receipt"
                             >
-                              <Eye className="w-4 h-4" />
-                            </motion.button>
-                          </div>
-                        </td>
+                              <Download className="w-3 h-3 sm:w-4 sm:h-4" />
+                            </button>
+                            
+                            {smsSent && (
+                              <div className="hidden sm:flex items-center gap-1 px-2 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-[8px]">
+                                <MessageSquare className="w-3 h-3" />
+                                <span>SMS</span>
+                              </div>
+                            )}
+                          </>
+                        )}
+                        
+                        {/* Case 3: VERIFIED transactions - Show verified indicator */}
+                        {transaction.status === 'VERIFIED' && (
+                          <>
+                            <div className="hidden sm:flex items-center gap-2 mr-2">
+                              <div className="relative">
+                                <Circle className="w-5 h-5 text-emerald-500 absolute" />
+                                <CheckCircle2 className="w-5 h-5 text-emerald-500" fill="#10b981" fillOpacity={0.2} />
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="text-xs font-medium text-emerald-700">Verified</span>
+                                <span className="text-[10px] text-gray-500">Manually Verified</span>
+                              </div>
+                            </div>
+                            <div className="sm:hidden">
+                              <CheckCircle className="w-4 h-4 text-emerald-500" />
+                            </div>
+                            
+                            <button
+                              onClick={() => handleDownloadReceipt(transaction.id)}
+                              className="p-1 sm:p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg"
+                              title="Download Receipt"
+                            >
+                              <Download className="w-3 h-3 sm:w-4 sm:h-4" />
+                            </button>
+                            
+                            {smsSent && (
+                              <div className="hidden sm:flex items-center gap-1 px-2 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-[8px]">
+                                <MessageSquare className="w-3 h-3" />
+                                <span>SMS</span>
+                              </div>
+                            )}
+                          </>
+                        )}
+                        
+                        {/* View Details - Always show for all transaction types */}
+                        <button
+                          onClick={() => handleViewTransactionDetails(transaction)}
+                          className="p-1 sm:p-2 text-gray-600 hover:bg-gray-50 rounded-lg"
+                          title="View transaction details"
+                        >
+                          <Eye className="w-3 h-3 sm:w-4 sm:h-4" />
+                        </button>
+                      </div>
+                    </td>
                       </motion.tr>
                     );
                   })}
@@ -3816,52 +3708,18 @@ const handleImportFile = () => {
               </table>
               
               {filteredTransactions.pageData.length === 0 && !isTableLoading && (
-                <div className="h-full flex items-center justify-center">
-                  <div className="text-center py-12">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
-                      {activeTab === 'unverified' && issueFilter !== 'ALL' ? (
-                        <Filter className="w-8 h-8 text-gray-400" />
-                      ) : (
-                        <Search className="w-8 h-8 text-gray-400" />
-                      )}
+                <div className="h-full flex items-center justify-center p-4">
+                  <div className="text-center">
+                    <div className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 bg-gray-100 rounded-full mb-2 sm:mb-4">
+                      <Search className="w-5 h-5 sm:w-6 sm:h-6 text-gray-400" />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      {activeTab === 'unverified' && issueFilter !== 'ALL'
-                        ? `No ${issueFilter === 'INVALID' ? 'Invalid' : 
-                            issueFilter === 'UNMATCHED' ? 'Unmatched' : 
-                            issueFilter === 'FORMAT' ? 'Format' : 
-                            'No Issue'} transactions found`
-                        : 'No transactions found'}
-                    </h3>
-                    <p className="text-gray-500 max-w-md mx-auto mb-6">
-                      {activeTab === 'unverified'
-                        ? issueFilter !== 'ALL'
-                          ? `No ${issueFilter.toLowerCase()} transactions match your current filters. Try changing the issue filter or search query.`
-                          : 'All bank transactions have been processed. Import new bank statements to see more.'
-                        : activeTab === 'matched'
-                        ? 'No auto-matched transactions found. The system will auto-match transactions during import.'
-                        : activeTab === 'verified'
-                        ? 'No verified payments found. Verify some unmatched transactions to see them here.'
-                        : 'No transactions match your current search criteria.'}
+                    <h3 className="text-sm sm:text-base font-semibold text-gray-900 mb-1">No transactions found</h3>
+                    <p className="text-xs sm:text-sm text-gray-500 max-w-xs mx-auto">
+                      {activeTab === 'unverified' ? 'Import bank statements to see transactions.' :
+                       activeTab === 'matched' ? 'No auto-matched transactions found.' :
+                       activeTab === 'verified' ? 'No verified payments found.' :
+                       'No transactions match your search.'}
                     </p>
-                    {activeTab === 'unverified' && issueFilter !== 'ALL' && (
-                      <button
-                        onClick={() => setIssueFilter('ALL')}
-                        className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
-                      >
-                        <Filter className="w-4 h-4" />
-                        Show All Transactions
-                      </button>
-                    )}
-                    {activeTab === 'unverified' && issueFilter === 'ALL' && (
-                      <button
-                        onClick={handleImportFile}
-                        className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg"
-                      >
-                        <Upload className="w-4 h-4" />
-                        Import Bank Statement
-                      </button>
-                    )}
                   </div>
                 </div>
               )}
