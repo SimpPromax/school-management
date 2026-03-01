@@ -8,7 +8,7 @@ import {
   ArrowUpRight, ArrowDownRight, Activity, FileText,
   AlertCircle, X, Settings, History, School, ChevronLeft,
   ChevronDown, PlusCircle, Trash2, Edit2, LogOut, User,
-  Shield, CheckCircle
+  Shield, CheckCircle, Menu
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -20,6 +20,8 @@ import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import axios from 'axios';
 import { useAuth } from '../../contexts/AuthContext';
+
+const motionObject = motion; // Used for animations throughout the component
 
 const MySwal = withReactContent(Swal);
 
@@ -212,7 +214,7 @@ const LoadingSpinner = ({ size = 'md', text = 'Loading...' }) => {
   return (
     <div className="flex flex-col items-center justify-center p-4 min-h-50">
       <Loader2 className={`${sizeClasses[size]} animate-spin text-blue-600 mb-2`} />
-      <span className="text-sm text-gray-600">{text}</span>
+      <span className="text-xs sm:text-sm text-gray-600">{text}</span>
     </div>
   );
 };
@@ -231,10 +233,165 @@ const RoleBadge = ({ role }) => {
   const color = roleColors[normalizedRole] || 'bg-gray-100 text-gray-800 border-gray-200';
   
   return (
-    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${color}`}>
-      <Shield className="w-3 h-3" />
+    <span className={`inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium border ${color}`}>
+      <Shield className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
       {normalizedRole.charAt(0).toUpperCase() + normalizedRole.slice(1)}
     </span>
+  );
+};
+
+// Mobile-optimized Stat Card
+const StatCard = ({ label, value, subValue, icon: Icon, color, trend, change }) => {
+  const trendColor = change >= 0 ? 'text-emerald-600' : 'text-rose-600';
+  const trendIcon = change >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />;
+
+  return (
+    <motion.div
+      whileHover={{ y: -2 }}
+      className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all"
+    >
+      <div className="flex items-start justify-between">
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] sm:text-xs font-medium text-gray-600 uppercase tracking-wider truncate">
+            {label}
+          </p>
+          <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 mt-1 truncate">
+            {value}
+          </p>
+          {subValue && (
+            <p className="text-[10px] sm:text-xs text-gray-500 mt-1 truncate">{subValue}</p>
+          )}
+          {trend && (
+            <div className="flex items-center gap-1 mt-2">
+              <span className={`text-[10px] sm:text-xs font-medium ${trendColor} flex items-center gap-0.5`}>
+                {trendIcon}
+                {Math.abs(change)}%
+              </span>
+              <span className="text-[8px] sm:text-[10px] text-gray-500 truncate">vs last month</span>
+            </div>
+          )}
+        </div>
+        <div className={`p-2 sm:p-3 md:p-4 rounded-xl ml-2 shrink-0 ${color}`}>
+          <Icon className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" />
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// Mobile-optimized Grade Card
+const GradeCard = ({ gradeData, color }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="bg-white rounded-xl sm:rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-all duration-300"
+    >
+      {/* Header */}
+      <div 
+        className="p-4 sm:p-5 md:p-6 text-white relative overflow-hidden"
+        style={{ backgroundColor: color }}
+      >
+        <div className="absolute top-0 right-0 w-16 sm:w-20 md:w-24 h-16 sm:h-20 md:h-24 bg-white/10 rounded-full -translate-y-8 translate-x-8"></div>
+        <div className="relative z-10">
+          <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 mb-2 sm:mb-3">
+            <h2 className="text-lg sm:text-xl md:text-2xl font-bold">{gradeData.grade}</h2>
+            <span className="bg-white/20 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium w-fit">
+              {gradeData.enrolled} Students
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm opacity-90">Fee Collection Overview</p>
+        </div>
+      </div>
+      
+      {/* Stats Grid - 2x2 on mobile */}
+      <div className="p-4 sm:p-5 md:p-6">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 md:gap-4 mb-4 sm:mb-5 md:mb-6">
+          <div className="bg-blue-50 p-2 sm:p-3 md:p-4 rounded-lg">
+            <p className="text-[8px] sm:text-xs text-gray-600">Expected</p>
+            <p className="text-xs sm:text-sm md:text-base lg:text-lg font-bold text-blue-600 truncate">
+              KES {gradeData.expectedRevenue?.toLocaleString('en-KE') || 0}
+            </p>
+          </div>
+          <div className="bg-green-50 p-2 sm:p-3 md:p-4 rounded-lg">
+            <p className="text-[8px] sm:text-xs text-gray-600">Collected</p>
+            <p className="text-xs sm:text-sm md:text-base lg:text-lg font-bold text-green-600 truncate">
+              KES {gradeData.collected?.toLocaleString('en-KE') || 0}
+            </p>
+          </div>
+          <div className="bg-purple-50 p-2 sm:p-3 md:p-4 rounded-lg">
+            <p className="text-[8px] sm:text-xs text-gray-600">Rate</p>
+            <p className="text-xs sm:text-sm md:text-base lg:text-lg font-bold text-purple-600">
+              {gradeData.collectionRate?.toFixed(1) || 0}%
+            </p>
+          </div>
+          <div className="bg-red-50 p-2 sm:p-3 md:p-4 rounded-lg">
+            <p className="text-[8px] sm:text-xs text-gray-600">Outstanding</p>
+            <p className="text-xs sm:text-sm md:text-base lg:text-lg font-bold text-red-600 truncate">
+              KES {Math.abs(gradeData.outstanding || 0)?.toLocaleString('en-KE')}
+            </p>
+          </div>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="mb-4 sm:mb-5 md:mb-6">
+          <div className="flex justify-between text-[10px] sm:text-xs text-gray-600 mb-1">
+            <span>Collection Progress</span>
+            <span className="font-medium">{gradeData.collectionRate?.toFixed(1) || 0}%</span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-1.5 sm:h-2 md:h-2.5">
+            <div 
+              className="bg-linear-to-r from-green-500 to-emerald-600 h-1.5 sm:h-2 md:h-2.5 rounded-full transition-all duration-500"
+              style={{ width: `${Math.min(gradeData.collectionRate || 0, 100)}%` }}
+            ></div>
+          </div>
+        </div>
+
+        {/* Action Buttons - Stack on mobile, side-by-side on larger */}
+        <div className="flex flex-col xs:flex-row gap-2">
+          <Link
+            to={`/students?grade=${gradeData.grade}`}
+            className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg transition-colors duration-200 text-center text-xs sm:text-sm"
+          >
+            View Students
+          </Link>
+          <Link
+            to={`/accountant/term-fees/structures?grade=${gradeData.grade}`}
+            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg text-center text-xs sm:text-sm transition-colors"
+          >
+            Fee Structure
+          </Link>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// Mobile-optimized Quick Action Card
+const QuickActionCard = ({ action, index, navigate, colors }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.05 }}
+      whileHover={{ y: -2 }}
+      className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 cursor-pointer group"
+      onClick={action.action || (() => navigate(action.link))}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' && (action.action ? action.action() : navigate(action.link))}
+    >
+      <div className="flex items-start gap-2 sm:gap-3">
+        <div className={`p-2 sm:p-2.5 rounded-lg ${action.color} group-hover:scale-110 transition-transform duration-300 shrink-0`}>
+          <action.icon className="w-4 h-4 sm:w-5 sm:h-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-gray-900 text-xs sm:text-sm mb-0.5 truncate">{action.title}</h3>
+          <p className="text-[10px] sm:text-xs text-gray-600 truncate">{action.description}</p>
+        </div>
+        <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors shrink-0" />
+      </div>
+    </motion.div>
   );
 };
 
@@ -446,7 +603,7 @@ const TermFeeDashboard = () => {
       const stats = transformedStudents.reduce((acc, student) => {
         acc.totalExpectedFee += student.totalFee || 0;
         acc.totalCollectedFee += student.paidAmount || 0;
-        acc.totalOutstanding += student.pendingAmount || 0; // Use pendingAmount directly
+        acc.totalOutstanding += student.pendingAmount || 0;
         acc.totalStudents += 1;
         
         if (student.feeStatus === 'PAID') {
@@ -473,7 +630,6 @@ const TermFeeDashboard = () => {
         ? (stats.totalCollectedFee / stats.totalExpectedFee) * 100 
         : 0;
       
-      // If collection rate is negative (more collected than expected), cap at 100%
       if (stats.collectionRate > 100) {
         stats.collectionRate = 100;
       }
@@ -491,14 +647,13 @@ const TermFeeDashboard = () => {
         
         const expectedRevenue = gradeStudents.reduce((sum, s) => sum + (s.totalFee || 0), 0);
         const collected = gradeStudents.reduce((sum, s) => sum + (s.paidAmount || 0), 0);
-        const outstanding = gradeStudents.reduce((sum, s) => sum + (s.pendingAmount || 0), 0); // Use pendingAmount
+        const outstanding = gradeStudents.reduce((sum, s) => sum + (s.pendingAmount || 0), 0);
         
         const paidStudents = gradeStudents.filter(s => s.feeStatus === 'PAID').length;
         const partialStudents = gradeStudents.filter(s => s.feeStatus === 'PARTIAL').length;
         const pendingStudents = gradeStudents.filter(s => s.feeStatus === 'PENDING').length;
         const overdueStudents = gradeStudents.filter(s => s.feeStatus === 'OVERDUE').length;
         
-        // Calculate collection rate for this grade
         let collectionRate = expectedRevenue > 0 ? (collected / expectedRevenue) * 100 : 0;
         if (collectionRate > 100) collectionRate = 100;
         
@@ -741,63 +896,64 @@ const TermFeeDashboard = () => {
     MySwal.fire({
       title: <span className="text-gray-900">Initialize Academic Year</span>,
       html: (
-        <div className="text-left space-y-6 max-h-[70vh] overflow-y-auto">
+        <div className="text-left space-y-4 sm:space-y-6 max-h-[70vh] overflow-y-auto px-2 sm:px-4">
           {/* Academic Year Input */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
               Academic Year
             </label>
             <input
               type="text"
               id="academicYearInput"
-              className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
               defaultValue={initializeForm.academicYear}
               placeholder="e.g., 2026-2027"
             />
-            <p className="text-sm text-gray-500 mt-2">
+            <p className="text-[10px] sm:text-xs text-gray-500 mt-1 sm:mt-2">
               Format: StartYear-EndYear (e.g., 2026-2027)
             </p>
           </div>
           
           {/* Term Periods */}
-          <div className="space-y-4">
-            <h4 className="font-semibold text-gray-900">Term Periods Configuration</h4>
+          <div className="space-y-3 sm:space-y-4">
+            <h4 className="font-semibold text-gray-900 text-sm sm:text-base">Term Periods Configuration</h4>
             {initializeForm.termPeriods.map((term, index) => (
-              <div key={index} className="border border-gray-200 rounded-xl p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h5 className="font-medium text-gray-900">{term.termName}</h5>
+              <div key={index} className="border border-gray-200 rounded-xl p-3 sm:p-4">
+                <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 mb-3">
+                  <h5 className="font-medium text-gray-900 text-sm">{term.termName}</h5>
                   {index === 0 && (
-                    <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full font-medium">
-                      Will be set as current term
+                    <span className="px-2 py-0.5 bg-blue-100 text-blue-800 text-[10px] rounded-full font-medium w-fit">
+                      Will be current term
                     </span>
                   )}
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {/* Stack on mobile, grid on tablet+ */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
                   <div>
-                    <label className="block text-xs text-gray-600 mb-1">Start Date</label>
+                    <label className="block text-[10px] sm:text-xs text-gray-600 mb-1">Start Date</label>
                     <input
                       type="date"
                       id={`startDate-${index}`}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       defaultValue={term.startDate}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-600 mb-1">End Date</label>
+                    <label className="block text-[10px] sm:text-xs text-gray-600 mb-1">End Date</label>
                     <input
                       type="date"
                       id={`endDate-${index}`}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       defaultValue={term.endDate}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-600 mb-1">Fee Due Date</label>
+                    <label className="block text-[10px] sm:text-xs text-gray-600 mb-1">Fee Due Date</label>
                     <input
                       type="date"
                       id={`feeDueDate-${index}`}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       defaultValue={term.feeDueDate}
                     />
                   </div>
@@ -806,17 +962,29 @@ const TermFeeDashboard = () => {
             ))}
           </div>
 
-          {/* Important Notes */}
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <AlertCircle className="w-4 h-4 text-blue-600" />
-              <h4 className="font-semibold text-blue-800">Important Notes</h4>
+          {/* Important Notes - Mobile Optimized */}
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 sm:p-4">
+            <div className="flex items-start gap-2 mb-2">
+              <AlertCircle className="w-3 h-3 sm:w-4 sm:h-4 text-blue-600 mt-0.5 shrink-0" />
+              <h4 className="font-semibold text-blue-800 text-xs sm:text-sm">Important Notes</h4>
             </div>
-            <ul className="text-sm text-blue-700 space-y-1">
-              <li>• The first term will automatically be set as the current term</li>
-              <li>• You can change the current term later from Term Management</li>
-              <li>• Fee structures need to be configured separately for each grade</li>
-              <li>• Once initialized, academic years cannot be deleted (only archived)</li>
+            <ul className="text-[10px] sm:text-xs text-blue-700 space-y-1">
+              <li className="flex items-start gap-1">
+                <span className="inline-block w-1 h-1 bg-blue-400 rounded-full mt-1 shrink-0"></span>
+                <span>First term will automatically be set as current</span>
+              </li>
+              <li className="flex items-start gap-1">
+                <span className="inline-block w-1 h-1 bg-blue-400 rounded-full mt-1 shrink-0"></span>
+                <span>You can change current term later from Term Management</span>
+              </li>
+              <li className="flex items-start gap-1">
+                <span className="inline-block w-1 h-1 bg-blue-400 rounded-full mt-1 shrink-0"></span>
+                <span>Fee structures need to be configured separately for each grade</span>
+              </li>
+              <li className="flex items-start gap-1">
+                <span className="inline-block w-1 h-1 bg-blue-400 rounded-full mt-1 shrink-0"></span>
+                <span>Once initialized, academic years cannot be deleted</span>
+              </li>
             </ul>
           </div>
         </div>
@@ -827,12 +995,12 @@ const TermFeeDashboard = () => {
       confirmButtonColor: '#3b82f6',
       cancelButtonColor: '#6b7280',
       showCloseButton: true,
-      width: 700,
+      width: window.innerWidth < 640 ? '95%' : 700,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl',
-        title: 'text-lg font-bold mb-4',
-        confirmButton: 'px-4 py-2.5 rounded-lg font-medium',
-        cancelButton: 'px-4 py-2.5 rounded-lg font-medium'
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+        title: 'text-base sm:text-lg font-bold mb-4',
+        confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm',
+        cancelButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
       },
       preConfirm: () => {
         // Get values from form
@@ -895,25 +1063,34 @@ const TermFeeDashboard = () => {
     MySwal.fire({
       title: <span className="text-gray-900">Initialize Academic Year Required</span>,
       html: (
-        <div className="text-left space-y-4">
-          <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5" />
+        <div className="text-left space-y-3 sm:space-y-4 px-2 sm:px-4">
+          <div className="p-3 sm:p-4 bg-amber-50 border border-amber-200 rounded-lg">
+            <div className="flex items-start gap-2 sm:gap-3">
+              <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 mt-0.5 shrink-0" />
               <div>
-                <h4 className="font-semibold text-amber-800 mb-1">No Academic Terms Found</h4>
-                <p className="text-sm text-amber-700">
+                <h4 className="font-semibold text-amber-800 mb-1 text-sm sm:text-base">No Academic Terms Found</h4>
+                <p className="text-xs sm:text-sm text-amber-700">
                   You need to initialize an academic year with term periods before you can manage fees.
                 </p>
               </div>
             </div>
           </div>
           
-          <div className="space-y-2">
-            <h5 className="font-medium text-gray-900">What you need to provide:</h5>
-            <ul className="text-sm text-gray-600 space-y-1">
-              <li>• Academic year (e.g., 2026-2027)</li>
-              <li>• Start and end dates for each term</li>
-              <li>• Fee due dates for each term</li>
+          <div className="space-y-1 sm:space-y-2">
+            <h5 className="font-medium text-gray-900 text-sm sm:text-base">What you need to provide:</h5>
+            <ul className="text-xs sm:text-sm text-gray-600 space-y-1">
+              <li className="flex items-start gap-1">
+                <span className="inline-block w-1 h-1 bg-gray-400 rounded-full mt-1.5 shrink-0"></span>
+                <span>Academic year (e.g., 2026-2027)</span>
+              </li>
+              <li className="flex items-start gap-1">
+                <span className="inline-block w-1 h-1 bg-gray-400 rounded-full mt-1.5 shrink-0"></span>
+                <span>Start and end dates for each term</span>
+              </li>
+              <li className="flex items-start gap-1">
+                <span className="inline-block w-1 h-1 bg-gray-400 rounded-full mt-1.5 shrink-0"></span>
+                <span>Fee due dates for each term</span>
+              </li>
             </ul>
           </div>
         </div>
@@ -923,12 +1100,12 @@ const TermFeeDashboard = () => {
       cancelButtonText: 'Later',
       confirmButtonColor: '#3b82f6',
       cancelButtonColor: '#6b7280',
-      width: 600,
+      width: window.innerWidth < 640 ? '95%' : 600,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl',
-        title: 'text-lg font-bold mb-4',
-        confirmButton: 'px-4 py-2 rounded-lg font-medium',
-        cancelButton: 'px-4 py-2 rounded-lg font-medium'
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+        title: 'text-base sm:text-lg font-bold mb-4',
+        confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm',
+        cancelButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
       }
     }).then((result) => {
       if (result.isConfirmed) {
@@ -1043,63 +1220,65 @@ const TermFeeDashboard = () => {
     MySwal.fire({
       title: <span className="text-gray-900">Academic Year History</span>,
       html: (
-        <div className="text-left space-y-6 max-h-[70vh] overflow-y-auto">
+        <div className="text-left space-y-4 sm:space-y-6 max-h-[70vh] overflow-y-auto px-2 sm:px-4">
           {state.academicYearHistory.length > 0 ? (
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {state.academicYearHistory.map((year, index) => (
-                <div key={index} className="border border-gray-200 rounded-xl p-4 hover:shadow-lg transition-shadow">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <School className="w-5 h-5 text-blue-600" />
+                <div key={index} className="border border-gray-200 rounded-xl p-3 sm:p-4 hover:shadow-lg transition-shadow">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div className="flex items-start gap-2 sm:gap-3">
+                      <School className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 mt-0.5 shrink-0" />
                       <div>
-                        <h3 className="font-bold text-gray-900">{year.academicYear}</h3>
-                        <p className="text-sm text-gray-600">{year.terms?.length || 0} terms</p>
+                        <h3 className="font-bold text-gray-900 text-sm sm:text-base">{year.academicYear}</h3>
+                        <p className="text-xs sm:text-sm text-gray-600">{year.terms?.length || 0} terms</p>
                       </div>
                       {year.isCurrent && (
-                        <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full font-medium">
-                          Current Year
+                        <span className="px-1.5 sm:px-2 py-0.5 bg-green-100 text-green-800 text-[10px] rounded-full font-medium shrink-0">
+                          Current
                         </span>
                       )}
                     </div>
-                    <div className="text-right">
-                      <p className="text-lg font-bold text-blue-600">
+                    <div className="sm:text-right">
+                      <p className="text-sm sm:text-base font-bold text-blue-600">
                         KES {year.totalCollections?.toLocaleString('en-KE') || '0'}
                       </p>
-                      <p className="text-xs text-gray-600">Total Collections</p>
+                      <p className="text-[10px] sm:text-xs text-gray-600">Total Collections</p>
                     </div>
                   </div>
                   
-                  <div className="grid grid-cols-3 gap-2 mb-4">
-                    <div className="bg-blue-50 p-3 rounded-lg">
-                      <p className="text-xs text-gray-600">Collection Rate</p>
-                      <p className="text-sm font-bold text-blue-600">{year.collectionRate?.toFixed(1) || 0}%</p>
+                  {/* 3-column grid on mobile */}
+                  <div className="grid grid-cols-3 gap-1 sm:gap-2 mb-3 sm:mb-4">
+                    <div className="bg-blue-50 p-2 rounded-lg">
+                      <p className="text-[8px] sm:text-xs text-gray-600">Rate</p>
+                      <p className="text-xs sm:text-sm font-bold text-blue-600">{year.collectionRate?.toFixed(1) || 0}%</p>
                     </div>
-                    <div className="bg-green-50 p-3 rounded-lg">
-                      <p className="text-xs text-gray-600">Total Students</p>
-                      <p className="text-sm font-bold text-green-600">{year.totalStudents || 0}</p>
+                    <div className="bg-green-50 p-2 rounded-lg">
+                      <p className="text-[8px] sm:text-xs text-gray-600">Students</p>
+                      <p className="text-xs sm:text-sm font-bold text-green-600">{year.totalStudents || 0}</p>
                     </div>
-                    <div className="bg-purple-50 p-3 rounded-lg">
-                      <p className="text-xs text-gray-600">Status</p>
-                      <p className="text-sm font-bold text-purple-600">
-                        {year.isCurrent ? 'Active' : 'Completed'}
+                    <div className="bg-purple-50 p-2 rounded-lg">
+                      <p className="text-[8px] sm:text-xs text-gray-600">Status</p>
+                      <p className="text-xs sm:text-sm font-bold text-purple-600">
+                        {year.isCurrent ? 'Active' : 'Done'}
                       </p>
                     </div>
                   </div>
                   
-                  <div className="space-y-2">
-                    <h4 className="font-medium text-gray-700 text-sm">Terms in this Year</h4>
+                  {/* Terms list */}
+                  <div className="space-y-1 sm:space-y-2">
+                    <h4 className="font-medium text-gray-700 text-xs sm:text-sm">Terms</h4>
                     {year.terms?.map((term, termIndex) => (
-                      <div key={termIndex} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                      <div key={termIndex} className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 p-2 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
                         <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium">{term.termName}</p>
+                          <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
+                            <p className="text-xs sm:text-sm font-medium">{term.termName}</p>
                             {term.isCurrent && (
-                              <span className="px-1.5 py-0.5 bg-green-100 text-green-800 text-xs rounded-full">
+                              <span className="px-1 sm:px-1.5 py-0.5 bg-green-100 text-green-800 text-[8px] sm:text-[10px] rounded-full">
                                 CURRENT
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-gray-600">
+                          <p className="text-[8px] sm:text-xs text-gray-600">
                             {term.startDate ? new Date(term.startDate).toLocaleDateString() : 'N/A'} - 
                             {term.endDate ? new Date(term.endDate).toLocaleDateString() : 'N/A'}
                           </p>
@@ -1112,7 +1291,7 @@ const TermFeeDashboard = () => {
                               MySwal.close();
                               handleSetCurrentTerm(term.id);
                             }}
-                            className="ml-2 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg transition-colors"
+                            className="w-full xs:w-auto px-2 sm:px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white text-[10px] sm:text-xs rounded-lg transition-colors"
                           >
                             Set Current
                           </button>
@@ -1124,20 +1303,20 @@ const TermFeeDashboard = () => {
               ))}
             </div>
           ) : (
-            <div className="text-center py-8">
-              <History className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-600">No academic year history found</p>
-              <p className="text-sm text-gray-500 mt-2">Initialize an academic year to get started</p>
+            <div className="text-center py-6 sm:py-8">
+              <History className="w-8 h-8 sm:w-12 sm:h-12 text-gray-300 mx-auto mb-2 sm:mb-3" />
+              <p className="text-sm sm:text-base text-gray-600">No academic year history found</p>
+              <p className="text-xs sm:text-sm text-gray-500 mt-1 sm:mt-2">Initialize an academic year to get started</p>
             </div>
           )}
         </div>
       ),
-      width: 700,
+      width: window.innerWidth < 640 ? '95%' : 700,
       showConfirmButton: false,
       showCloseButton: true,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl',
-        title: 'text-lg font-bold mb-4'
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+        title: 'text-base sm:text-lg font-bold mb-4'
       }
     });
   }, [state.academicYearHistory, isAdmin, isAccountant, hasRole, handleSetCurrentTerm]);
@@ -1187,8 +1366,8 @@ const TermFeeDashboard = () => {
   const quickActions = useMemo(() => {
     const actions = [
       {
-        title: 'View Fee Structures',
-        description: 'Manage grade-wise fee configurations',
+        title: 'Fee Structures',
+        description: 'Manage grade-wise fee configs',
         icon: Layers,
         color: 'bg-blue-100 text-blue-600',
         link: '/accountant/term-fees/structures',
@@ -1196,7 +1375,7 @@ const TermFeeDashboard = () => {
       },
       {
         title: 'Additional Fees',
-        description: 'Add special or one-time fees',
+        description: 'Add one-time fees',
         icon: Plus,
         color: 'bg-green-100 text-green-600',
         link: '/accountant/term-fees/additional-fees',
@@ -1266,31 +1445,36 @@ const TermFeeDashboard = () => {
   const isLoading = state.loadingStates.refreshing;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-6">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <DollarSign className="w-6 h-6 text-blue-600" />
+    <div className="min-h-screen bg-gray-50 p-3 sm:p-4 md:p-5 lg:p-6">
+      {/* Header Section - Mobile Optimized */}
+      <div className="mb-4 sm:mb-6 md:mb-8">
+        {/* Title and Actions */}
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4 sm:mb-6">
+          <div className="w-full lg:w-auto">
+            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+              <div className="p-1.5 sm:p-2 bg-blue-100 rounded-lg shrink-0">
+                <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-blue-600" />
               </div>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">Term Fee Management</h1>
-                <p className="text-gray-600">Manage term fees, billing, and collections</p>
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 truncate">
+                  Term Fee Management
+                </h1>
+                <p className="text-xs sm:text-sm text-gray-600 truncate">
+                  Manage term fees, billing, and collections
+                </p>
               </div>
             </div>
             
-            {/* User Info */}
-            <div className="flex items-center gap-4 mt-4">
-              <div className="flex items-center gap-2">
-                <User className="w-4 h-4 text-gray-500" />
-                <span className="text-sm text-gray-700">
+            {/* User Info - Stack on mobile */}
+            <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-4 mt-2 sm:mt-3">
+              <div className="flex items-center gap-1 sm:gap-2">
+                <User className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
+                <span className="text-[10px] sm:text-xs text-gray-700 truncate max-w-32 sm:max-w-none">
                   {user?.fullName || user?.username || user?.email || 'User'}
                 </span>
               </div>
-              <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-gray-500" />
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Shield className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
                 <div className="flex gap-1">
                   {user?.role && <RoleBadge role={user.role} />}
                 </div>
@@ -1298,39 +1482,40 @@ const TermFeeDashboard = () => {
             </div>
           </div>
           
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* Action Buttons - Stack on mobile */}
+          <div className="flex flex-col xs:flex-row w-full lg:w-auto gap-2">
             <button
               onClick={handleLogout}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
+              className="flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
             >
-              <LogOut className="w-4 h-4" />
-              Logout
+              <LogOut className="w-3 h-3 sm:w-4 sm:h-4" />
+              <span>Logout</span>
             </button>
             <button
               onClick={refreshAllData}
               disabled={isLoading}
-              className="flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-700 px-4 py-3 rounded-xl border border-gray-200 shadow-sm disabled:opacity-50 transition-all"
+              className="flex items-center justify-center gap-1 sm:gap-2 bg-white hover:bg-gray-50 text-gray-700 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg border border-gray-200 shadow-sm disabled:opacity-50 transition-all text-xs sm:text-sm"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-              {isLoading ? 'Refreshing...' : 'Refresh Data'}
+              <RefreshCw className={`w-3 h-3 sm:w-4 sm:h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              {isLoading ? 'Refreshing...' : 'Refresh'}
             </button>
             {(isAdmin || hasRole('ADMIN')) && (
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={handleAutoBill}
                 disabled={state.loadingStates.autoBilling}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-5 rounded-xl flex items-center shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center justify-center gap-1 sm:gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg shadow-lg hover:shadow-xl transition-all text-xs sm:text-sm disabled:opacity-50"
               >
                 {state.loadingStates.autoBilling ? (
                   <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Processing...
+                    <Loader2 className="w-3 h-3 sm:w-4 sm:h-4 animate-spin" />
+                    <span>Processing...</span>
                   </>
                 ) : (
                   <>
-                    <RefreshCw className="w-5 h-5 mr-2" />
-                    Auto Bill Current Term
+                    <RefreshCw className="w-3 h-3 sm:w-4 sm:h-4" />
+                    <span>Auto Bill</span>
                   </>
                 )}
               </motion.button>
@@ -1338,37 +1523,41 @@ const TermFeeDashboard = () => {
             {(isAccountant || isAdmin || hasRole('ACCOUNTANT') || hasRole('ADMIN')) && (
               <Link
                 to="/accountant/term-fees/additional-fees"
-                className="bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 px-5 rounded-xl flex items-center shadow-lg hover:shadow-xl transition-all duration-200"
+                className="flex items-center justify-center gap-1 sm:gap-2 bg-green-600 hover:bg-green-700 text-white font-medium px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg shadow-lg hover:shadow-xl transition-all text-xs sm:text-sm"
               >
-                <Plus className="w-5 h-5 mr-2" />
-                Add Additional Fees
+                <Plus className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span>Add Fees</span>
               </Link>
             )}
           </div>
         </div>
 
-        {/* Current Term Status */}
-        <div className="mb-8">
+        {/* Current Term Status Card - Mobile Optimized */}
+        <div className="mb-4 sm:mb-6">
           {state.currentTerm ? (
-            <div className="bg-blue-600 rounded-2xl p-6 text-white">
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                  <h2 className="text-2xl font-bold mb-2">Current Academic Term</h2>
-                  <p className="text-lg mb-1">{state.currentTerm.termName} • {state.currentTerm.academicYear}</p>
-                  <p className="text-blue-100">
+            <div className="bg-blue-600 rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 text-white">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4">
+                <div className="w-full md:w-auto">
+                  <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold mb-1 sm:mb-2">
+                    Current Academic Term
+                  </h2>
+                  <p className="text-sm sm:text-base md:text-lg mb-1">
+                    {state.currentTerm.termName} • {state.currentTerm.academicYear}
+                  </p>
+                  <p className="text-xs sm:text-sm text-blue-100">
                     {state.currentTerm.startDate ? new Date(state.currentTerm.startDate).toLocaleDateString() : 'N/A'} - 
                     {state.currentTerm.endDate ? new Date(state.currentTerm.endDate).toLocaleDateString() : 'N/A'}
                   </p>
-                  <p className="text-blue-100 mt-2">
-                    Fee Due Date: {state.currentTerm.feeDueDate ? new Date(state.currentTerm.feeDueDate).toLocaleDateString() : 'Not set'}
+                  <p className="text-xs sm:text-sm text-blue-100 mt-1 sm:mt-2">
+                    Fee Due: {state.currentTerm.feeDueDate ? new Date(state.currentTerm.feeDueDate).toLocaleDateString() : 'Not set'}
                   </p>
                 </div>
-                <div className="flex flex-col items-end gap-2">
-                  <span className="bg-white/20 px-4 py-2 rounded-full text-sm font-medium">
+                <div className="flex flex-row md:flex-col items-center md:items-end gap-2 w-full md:w-auto">
+                  <span className="bg-white/20 px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-medium">
                     {state.currentTerm.isCurrent ? 'CURRENT TERM' : 'INACTIVE'}
                   </span>
                   {state.currentTerm.status && (
-                    <span className="text-sm opacity-90">
+                    <span className="text-xs opacity-90 ml-auto md:ml-0">
                       Status: {state.currentTerm.status}
                     </span>
                   )}
@@ -1376,18 +1565,20 @@ const TermFeeDashboard = () => {
               </div>
             </div>
           ) : state.terms.length > 0 ? (
-            <div className="bg-amber-500 rounded-2xl p-6 text-white">
-              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="bg-amber-500 rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 text-white">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
                 <div>
-                  <h2 className="text-2xl font-bold mb-2">No Current Term Set</h2>
-                  <p className="text-amber-100">
+                  <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold mb-1 sm:mb-2">
+                    No Current Term Set
+                  </h2>
+                  <p className="text-xs sm:text-sm text-amber-100">
                     Select a term to set as current from the Academic History
                   </p>
                 </div>
                 {(isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT')) && (
                   <button
                     onClick={handleLoadYearHistory}
-                    className="bg-white text-amber-600 hover:bg-amber-50 font-medium px-6 py-3 rounded-xl transition-colors"
+                    className="w-full sm:w-auto bg-white text-amber-600 hover:bg-amber-50 font-medium px-3 sm:px-4 md:px-6 py-2 sm:py-2.5 rounded-lg transition-colors text-xs sm:text-sm"
                   >
                     View Academic History
                   </button>
@@ -1395,16 +1586,20 @@ const TermFeeDashboard = () => {
               </div>
             </div>
           ) : (
-            <div className="bg-amber-500 rounded-2xl p-6 text-white">
-              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="bg-amber-500 rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 text-white">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
                 <div>
-                  <h2 className="text-2xl font-bold mb-2">No Academic Terms</h2>
-                  <p className="text-amber-100">Please initialize an academic year to get started</p>
+                  <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold mb-1 sm:mb-2">
+                    No Academic Terms
+                  </h2>
+                  <p className="text-xs sm:text-sm text-amber-100">
+                    Please initialize an academic year to get started
+                  </p>
                 </div>
                 {(isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT')) && (
                   <button
                     onClick={showInitializeModal}
-                    className="bg-white text-amber-600 hover:bg-amber-50 font-medium px-6 py-3 rounded-xl transition-colors"
+                    className="w-full sm:w-auto bg-white text-amber-600 hover:bg-amber-50 font-medium px-3 sm:px-4 md:px-6 py-2 sm:py-2.5 rounded-lg transition-colors text-xs sm:text-sm"
                   >
                     Initialize Academic Year
                   </button>
@@ -1415,254 +1610,155 @@ const TermFeeDashboard = () => {
         </div>
       </div>
 
-      {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600 mb-2">Total Students</p>
-              <p className="text-3xl font-bold text-gray-900">{state.dashboardStats.totalStudents}</p>
-              <p className="text-xs text-gray-500 mt-1">
-                {state.gradeDashboards.length} grades
-              </p>
-            </div>
-            <div className="p-4 bg-blue-100 rounded-xl">
-              <Users className="w-6 h-6 text-blue-600" />
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600 mb-2">Expected Revenue</p>
-              <p className="text-3xl font-bold text-gray-900">
-                KES {state.dashboardStats.totalExpectedFee?.toLocaleString('en-KE') || '0'}
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                From {state.gradeDashboards.length} grades
-              </p>
-            </div>
-            <div className="p-4 bg-green-100 rounded-xl">
-              <DollarSign className="w-6 h-6 text-green-600" />
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600 mb-2">Collection Rate</p>
-              <p className="text-3xl font-bold text-gray-900">
-                {state.dashboardStats.collectionRate?.toFixed(1) || 0}%
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                KES {state.dashboardStats.totalCollectedFee?.toLocaleString('en-KE') || '0'} collected
-              </p>
-            </div>
-            <div className="p-4 bg-emerald-100 rounded-xl">
-              <Percent className="w-6 h-6 text-emerald-600" />
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600 mb-2">Outstanding</p>
-              <p className="text-3xl font-bold text-gray-900">
-                KES {Math.abs(state.dashboardStats.totalOutstanding || 0)?.toLocaleString('en-KE')}
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                {state.dashboardStats.totalOutstanding < 0 ? 'Overpayment' : 'Pending'}
-              </p>
-            </div>
-            <div className="p-4 bg-red-100 rounded-xl">
-              <AlertTriangle className="w-6 h-6 text-red-600" />
-            </div>
-          </div>
-        </div>
+      {/* Quick Stats - 2x2 grid on mobile */}
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 md:gap-4 lg:gap-6 mb-4 sm:mb-6 md:mb-8">
+        <StatCard
+          label="Total Students"
+          value={state.dashboardStats.totalStudents}
+          subValue={`${state.gradeDashboards.length} grades`}
+          icon={Users}
+          color="bg-blue-600"
+        />
+        <StatCard
+          label="Expected Revenue"
+          value={`KES ${state.dashboardStats.totalExpectedFee?.toLocaleString('en-KE') || '0'}`}
+          subValue={`From ${state.gradeDashboards.length} grades`}
+          icon={DollarSign}
+          color="bg-green-600"
+        />
+        <StatCard
+          label="Collection Rate"
+          value={`${state.dashboardStats.collectionRate?.toFixed(1) || 0}%`}
+          subValue={`KES ${state.dashboardStats.totalCollectedFee?.toLocaleString('en-KE') || '0'} collected`}
+          icon={Percent}
+          color="bg-emerald-600"
+        />
+        <StatCard
+          label="Outstanding"
+          value={`KES ${Math.abs(state.dashboardStats.totalOutstanding || 0)?.toLocaleString('en-KE')}`}
+          subValue={state.dashboardStats.totalOutstanding < 0 ? 'Overpayment' : 'Pending'}
+          icon={AlertTriangle}
+          color="bg-red-600"
+        />
       </div>
 
       {/* Quick Actions */}
-      <div className="mb-8">
-        <h2 className="text-xl font-bold text-gray-800 mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="mb-4 sm:mb-6 md:mb-8">
+        <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-800 mb-2 sm:mb-3 md:mb-4 px-1">
+          Quick Actions
+        </h2>
+        <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 sm:gap-3 md:gap-4">
           {quickActions.map((action, index) => (
-            <motion.div
+            <QuickActionCard
               key={index}
-              whileHover={{ y: -4 }}
-              className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 cursor-pointer group"
-              onClick={action.action || (() => navigate(action.link))}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && (action.action ? action.action() : navigate(action.link))}
-            >
-              <div className="flex items-start">
-                <div className={`p-3 rounded-lg ${action.color} mr-3 group-hover:scale-110 transition-transform duration-300`}>
-                  <action.icon className="w-6 h-6" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold text-gray-900 mb-1">{action.title}</h3>
-                  <p className="text-sm text-gray-600">{action.description}</p>
-                </div>
-                <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-gray-600 transition-colors" />
-              </div>
-            </motion.div>
+              action={action}
+              index={index}
+              navigate={navigate}
+            />
           ))}
         </div>
       </div>
 
       {/* Grade-wise Analysis */}
       {state.gradeDashboards.length > 0 && (
-        <div className="mb-8">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-gray-800">Grade-wise Analysis</h2>
-            <div className="flex items-center text-sm text-gray-600">
-              <Filter className="w-4 h-4 mr-1" />
-              <span>{state.gradeDashboards.length} grades aggregated above</span>
+        <div className="mb-4 sm:mb-6 md:mb-8">
+          <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 mb-3 sm:mb-4 md:mb-6 px-1">
+            <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-800">
+              Grade-wise Analysis
+            </h2>
+            <div className="flex items-center text-[10px] sm:text-xs text-gray-600">
+              <Filter className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+              <span>{state.gradeDashboards.length} grades</span>
             </div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-5 lg:gap-6">
             {state.gradeDashboards.map((gradeData, index) => (
-              <motion.div
+              <GradeCard
                 key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-2xl transition-all duration-300"
-              >
-                <div 
-                  className="p-6 text-white relative overflow-hidden"
-                  style={{ backgroundColor: gradeColors[index % gradeColors.length] }}
-                >
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full -translate-y-8 translate-x-8"></div>
-                  <div className="relative z-10">
-                    <div className="flex justify-between items-center mb-4">
-                      <h2 className="text-2xl font-bold">{gradeData.grade}</h2>
-                      <span className="bg-white/20 px-3 py-1 rounded-full text-sm font-medium">
-                        {gradeData.enrolled} Students
-                      </span>
-                    </div>
-                    <p className="opacity-90 mb-6">Fee Collection Overview</p>
-                  </div>
-                </div>
-                
-                <div className="p-6">
-                  <div className="grid grid-cols-2 gap-4 mb-6">
-                    <div className="bg-blue-50 p-4 rounded-xl">
-                      <p className="text-sm text-gray-600">Expected</p>
-                      <p className="text-xl font-bold text-blue-600">KES {gradeData.expectedRevenue?.toLocaleString('en-KE') || 0}</p>
-                    </div>
-                    <div className="bg-green-50 p-4 rounded-xl">
-                      <p className="text-sm text-gray-600">Collected</p>
-                      <p className="text-xl font-bold text-green-600">KES {gradeData.collected?.toLocaleString('en-KE') || 0}</p>
-                    </div>
-                    <div className="bg-purple-50 p-4 rounded-xl">
-                      <p className="text-sm text-gray-600">Rate</p>
-                      <p className="text-xl font-bold text-purple-600">{gradeData.collectionRate?.toFixed(1) || 0}%</p>
-                    </div>
-                    <div className="bg-red-50 p-4 rounded-xl">
-                      <p className="text-sm text-gray-600">Outstanding</p>
-                      <p className="text-xl font-bold text-red-600">KES {Math.abs(gradeData.outstanding || 0)?.toLocaleString('en-KE')}</p>
-                      <p className="text-xs text-gray-500">
-                        {gradeData.outstanding < 0 ? 'Overpayment' : 'Pending'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mb-6">
-                    <div className="flex justify-between text-sm text-gray-600 mb-2">
-                      <span>Collection Progress</span>
-                      <span>{gradeData.collectionRate?.toFixed(1) || 0}%</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2.5">
-                      <div 
-                        className="bg-linear-to-r from-green-500 to-emerald-600 h-2.5 rounded-full transition-all duration-500"
-                        style={{ width: `${Math.min(gradeData.collectionRate || 0, 100)}%` }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  <div className="flex space-x-3">
-                    <Link
-                      to={`/students?grade=${gradeData.grade}`}
-                      className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2 px-4 rounded-lg transition-colors duration-200 text-center"
-                    >
-                      View Students
-                    </Link>
-                    <Link
-                      to={`/accountant/term-fees/structures?grade=${gradeData.grade}`}
-                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg text-center transition-all duration-200"
-                    >
-                      Fee Structure
-                    </Link>
-                  </div>
-                </div>
-              </motion.div>
+                gradeData={gradeData}
+                color={gradeColors[index % gradeColors.length]}
+              />
             ))}
           </div>
         </div>
       )}
 
-      {/* Payment Status Chart */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 min-h-100">
-        <h2 className="text-xl font-bold text-gray-800 mb-6">Payment Status Distribution</h2>
-        <div className="h-75 min-h-75 w-full">
-          {hasChartData ? (
-            <ResponsiveContainer width="100%" height="100%" minHeight={300}>
-              <PieChart>
-                <Pie
-                  data={paymentStatusData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, percentage }) => `${name}: ${percentage}%`}
-                  outerRadius={80}
-                  innerRadius={40}
-                  paddingAngle={2}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {paymentStatusData.map((entry, index) => (
-                    <Cell 
-                      key={`cell-${index}`} 
-                      fill={entry.color}
-                      stroke="#fff"
-                      strokeWidth={2}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip 
-                  contentStyle={{ 
-                    borderRadius: '8px',
-                    border: '1px solid #e5e7eb',
-                    backgroundColor: 'white'
-                  }}
-                  formatter={(value, name, props) => [
-                    `${value} students`, 
-                    props.payload.name
-                  ]}
-                  labelFormatter={(name) => `Status: ${name}`}
-                />
-                <Legend 
-                  verticalAlign="bottom"
-                  height={36}
-                  iconType="circle"
-                />
-              </PieChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="h-full flex flex-col items-center justify-center">
-              <PieChartIcon className="w-16 h-16 text-gray-300 mb-4" />
-              <p className="text-gray-500 font-medium mb-1">No payment data available</p>
-              <p className="text-sm text-gray-400">
-                Initialize academic year and add fee structures
-              </p>
-            </div>
-          )}
-        </div>
+    {/* Payment Status Chart */}
+    <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 p-3 sm:p-4 md:p-5 lg:p-6 mb-4 sm:mb-6 md:mb-8">
+      <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-800 mb-3 sm:mb-4 md:mb-6">
+        Payment Status Distribution
+      </h2>
+      <div className="h-60 sm:h-72 md:h-80 w-full">
+        {hasChartData ? (
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={paymentStatusData}
+                cx="50%"
+                cy="50%"
+                labelLine={false}
+                label={false}
+                outerRadius={window.innerWidth < 640 ? 70 : 90}
+                innerRadius={window.innerWidth < 640 ? 35 : 45}
+                paddingAngle={2}
+                fill="#8884d8"
+                dataKey="value"
+              >
+                {paymentStatusData.map((entry, index) => (
+                  <Cell 
+                    key={`cell-${index}`} 
+                    fill={entry.color}
+                    stroke="#fff"
+                    strokeWidth={2}
+                  />
+                ))}
+              </Pie>
+              <Tooltip 
+                contentStyle={{ 
+                  borderRadius: '8px',
+                  border: '1px solid #e5e7eb',
+                  backgroundColor: 'white',
+                  fontSize: '12px'
+                }}
+                formatter={(value, name, props) => [
+                  `${value} students (${props.payload.percentage}%)`, 
+                  props.payload.name
+                ]}
+                labelFormatter={(name) => `Status: ${name}`}
+              />
+              <Legend 
+                verticalAlign="bottom"
+                height={50}
+                iconType="circle"
+                wrapperStyle={{
+                  fontSize: window.innerWidth < 640 ? '11px' : '13px',
+                  paddingTop: '15px'
+                }}
+                formatter={(value, entry) => {
+                  const { percentage } = entry.payload;
+                  return `${value} (${percentage}%)`;
+                }}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        ) : (
+          <div className="h-full flex flex-col items-center justify-center">
+            <PieChartIcon className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mb-3 sm:mb-4" />
+            <p className="text-sm sm:text-base text-gray-500 font-medium mb-1">No payment data available</p>
+            <p className="text-xs sm:text-sm text-gray-400 text-center px-4">
+              Initialize academic year and add fee structures
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+
+      {/* Mobile swipe hint for scrollable content (if needed) */}
+      <div className="xs:hidden flex justify-end mb-2 px-2">
+        <span className="text-[10px] text-gray-400 flex items-center gap-1">
+          ← Swipe for more →
+        </span>
       </div>
     </div>
   );

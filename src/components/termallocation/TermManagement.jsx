@@ -21,14 +21,19 @@ import {
   School,
   History,
   Settings,
-  FileText
+  FileText,
+  Filter,
+  Menu
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import axios from 'axios';
 import { useAuth } from '../../contexts/AuthContext';
+
+
+const motionObject = motion; // Used for animations throughout the component
 
 const MySwal = withReactContent(Swal);
 
@@ -134,9 +139,9 @@ const handleUnauthorized = () => {
     confirmButtonColor: '#3b82f6',
     showCloseButton: true,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold',
-      confirmButton: 'px-4 py-2 rounded-lg font-medium'
+      popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+      title: 'text-base sm:text-lg font-bold',
+      confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
     }
   }).then(() => {
     window.location.href = '/login';
@@ -154,9 +159,9 @@ const showSuccessAlert = (title, message) => {
     confirmButtonColor: '#10b981',
     showCloseButton: true,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold',
-      confirmButton: 'px-4 py-2 rounded-lg font-medium'
+      popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+      title: 'text-base sm:text-lg font-bold',
+      confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
     }
   });
 };
@@ -170,9 +175,9 @@ const showErrorAlert = (title, message) => {
     confirmButtonColor: '#ef4444',
     showCloseButton: true,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold',
-      confirmButton: 'px-4 py-2 rounded-lg font-medium'
+      popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+      title: 'text-base sm:text-lg font-bold',
+      confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
     }
   });
 };
@@ -189,10 +194,10 @@ const showConfirmDialog = (title, message, confirmText, cancelText) => {
     cancelButtonColor: '#6b7280',
     reverseButtons: true,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold',
-      confirmButton: 'px-4 py-2 rounded-lg font-medium',
-      cancelButton: 'px-4 py-2 rounded-lg font-medium'
+      popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+      title: 'text-base sm:text-lg font-bold',
+      confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm',
+      cancelButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
     }
   });
 };
@@ -208,9 +213,9 @@ const LoadingSpinner = ({ size = 'md', text = 'Loading...' }) => {
   };
   
   return (
-    <div className="flex flex-col items-center justify-center p-4">
+    <div className="flex flex-col items-center justify-center p-4 min-h-32 sm:min-h-40">
       <Loader2 className={`${sizeClasses[size]} animate-spin text-blue-600 mb-2`} />
-      <span className="text-sm text-gray-600">{text}</span>
+      <span className="text-xs sm:text-sm text-gray-600">{text}</span>
     </div>
   );
 };
@@ -229,10 +234,143 @@ const RoleBadge = ({ role }) => {
   const color = roleColors[normalizedRole] || 'bg-gray-100 text-gray-800 border-gray-200';
   
   return (
-    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${color}`}>
-      <Shield className="w-3 h-3" />
+    <span className={`inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium border ${color}`}>
+      <Shield className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
       {normalizedRole.charAt(0).toUpperCase() + normalizedRole.slice(1)}
     </span>
+  );
+};
+
+// Mobile-optimized Quick Action Card
+const QuickActionCard = ({ action, index, navigate }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.05 }}
+      whileHover={{ y: -2 }}
+      className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 cursor-pointer group"
+      onClick={action.action || (() => navigate(action.link))}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' && (action.action ? action.action() : navigate(action.link))}
+    >
+      <div className="flex items-start gap-2 sm:gap-3">
+        <div className={`p-2 sm:p-2.5 rounded-lg ${action.color} group-hover:scale-110 transition-transform duration-300 shrink-0`}>
+          <action.icon className="w-4 h-4 sm:w-5 sm:h-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-gray-900 text-xs sm:text-sm mb-0.5 truncate">{action.title}</h3>
+          <p className="text-[10px] sm:text-xs text-gray-600 truncate">{action.description}</p>
+        </div>
+        <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors shrink-0" />
+      </div>
+    </motion.div>
+  );
+};
+
+// Mobile-optimized Term Card (for list view on mobile)
+const TermCard = ({ term, isAdmin, isAccountant, hasRole, onEdit, onDelete, onSetCurrent }) => {
+  const canManage = isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT');
+  
+  const getStatusColor = () => {
+    if (term.isCurrent) return 'bg-green-100 text-green-800 border-green-200';
+    if (term.isActive) return 'bg-blue-100 text-blue-800 border-blue-200';
+    return 'bg-gray-100 text-gray-800 border-gray-200';
+  };
+
+  const getStatusText = () => {
+    if (term.isCurrent) return 'Current';
+    if (term.isActive) return 'Active';
+    return 'Inactive';
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={`p-3 sm:p-4 rounded-xl border ${term.isCurrent ? 'border-green-200 bg-green-50/30' : 'border-gray-200'} hover:shadow-md transition-shadow`}
+    >
+      {/* Header with term name and status */}
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-2 min-w-0">
+          {term.isCurrent && (
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse shrink-0"></div>
+          )}
+          <div className="min-w-0">
+            <h3 className="font-bold text-gray-900 text-sm sm:text-base truncate">{term.termName}</h3>
+            <p className="text-xs text-gray-600 truncate">{term.academicYear}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${getStatusColor()}`}>
+            {getStatusText()}
+          </span>
+          {canManage && (
+            <button
+              onClick={() => onEdit(term)}
+              className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+              title="Edit term"
+            >
+              <Edit2 className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Dates grid - 2x2 on mobile */}
+      <div className="grid grid-cols-2 gap-2 mb-3">
+        <div className="bg-gray-50 p-2 rounded-lg">
+          <p className="text-[8px] text-gray-500">Start</p>
+          <p className="text-xs font-medium">
+            {term.startDate ? new Date(term.startDate).toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric'
+            }) : 'N/A'}
+          </p>
+        </div>
+        <div className="bg-gray-50 p-2 rounded-lg">
+          <p className="text-[8px] text-gray-500">End</p>
+          <p className="text-xs font-medium">
+            {term.endDate ? new Date(term.endDate).toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric'
+            }) : 'N/A'}
+          </p>
+        </div>
+        <div className="col-span-2 bg-amber-50 p-2 rounded-lg border border-amber-100">
+          <div className="flex items-center justify-between">
+            <p className="text-[8px] text-gray-500">Fee Due</p>
+            <p className="text-xs font-medium text-amber-700">
+              {term.feeDueDate ? new Date(term.feeDueDate).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric'
+              }) : 'Not set'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Actions */}
+      {canManage && !term.isCurrent && (
+        <div className="flex gap-2 mt-2">
+          <button
+            onClick={() => onSetCurrent(term.id)}
+            className="flex-1 flex items-center justify-center gap-1 bg-green-600 hover:bg-green-700 text-white py-1.5 px-3 rounded-lg text-xs font-medium transition-colors"
+          >
+            <CheckCircle className="w-3 h-3" />
+            Set Current
+          </button>
+          <button
+            onClick={() => onDelete(term.id)}
+            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg border border-red-200 transition-colors"
+            title="Delete term"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+    </motion.div>
   );
 };
 
@@ -345,6 +483,7 @@ const TermManagement = () => {
   } = useAuth();
   
   const [state, dispatch] = useReducer(termReducer, initialState);
+  const [viewMode, setViewMode] = useState('table'); // 'table' or 'cards' for mobile
 
   // ========== DATA FETCHING ==========
 
@@ -528,6 +667,18 @@ const TermManagement = () => {
     loadInitialData();
   }, [isAuthenticated, navigate, fetchTerms]);
 
+  // Detect screen size and set view mode
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setViewMode(window.innerWidth < 768 ? 'cards' : 'table');
+    };
+    
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
+
   // ========== SWEETALERT2 FORM HANDLING ==========
 
   const showTermForm = (term = null) => {
@@ -545,16 +696,16 @@ const TermManagement = () => {
     MySwal.fire({
       title: <span className="text-gray-900">{isEdit ? 'Edit Term' : 'Create New Term'}</span>,
       html: (
-        <div className="text-left space-y-6 max-h-[70vh] overflow-y-auto pr-2">
+        <div className="text-left space-y-4 sm:space-y-6 max-h-[70vh] overflow-y-auto px-2 sm:px-4">
           {/* Term Name */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
               Term Name <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
               id="termName"
-              className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200"
+              className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 text-sm"
               defaultValue={defaultFormData.termName}
               placeholder="e.g., Term 1 2026"
             />
@@ -562,12 +713,12 @@ const TermManagement = () => {
 
           {/* Academic Year */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
               Academic Year <span className="text-red-500">*</span>
             </label>
             <select
               id="academicYear"
-              className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 bg-white"
+              className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 bg-white text-sm"
               defaultValue={defaultFormData.academicYear}
             >
               <option value="">Select Year</option>
@@ -577,48 +728,48 @@ const TermManagement = () => {
             </select>
           </div>
 
-          {/* Dates Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Dates Grid - Stack on mobile, 3 columns on desktop */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                 Start Date <span className="text-red-500">*</span>
               </label>
               <input
                 type="date"
                 id="startDate"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 text-sm"
                 defaultValue={defaultFormData.startDate}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                 End Date <span className="text-red-500">*</span>
               </label>
               <input
                 type="date"
                 id="endDate"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 text-sm"
                 defaultValue={defaultFormData.endDate}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                 Fee Due Date <span className="text-red-500">*</span>
               </label>
               <input
                 type="date"
                 id="feeDueDate"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 text-sm"
                 defaultValue={defaultFormData.feeDueDate}
               />
             </div>
           </div>
 
           {/* Checkboxes */}
-          <div className="space-y-4">
-            <label className="flex items-center space-x-3 cursor-pointer">
+          <div className="space-y-3 sm:space-y-4">
+            <label className="flex items-center gap-2 sm:gap-3 cursor-pointer">
               <div className="relative">
                 <input
                   type="checkbox"
@@ -626,19 +777,19 @@ const TermManagement = () => {
                   className="sr-only"
                   defaultChecked={defaultFormData.isActive}
                 />
-                <div className={`w-12 h-6 rounded-full transition-all duration-200 ${
+                <div className={`w-10 sm:w-12 h-5 sm:h-6 rounded-full transition-all duration-200 ${
                   defaultFormData.isActive ? 'bg-indigo-600' : 'bg-gray-300'
                 }`}>
-                  <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all duration-200 ${
-                    defaultFormData.isActive ? 'left-7' : 'left-1'
+                  <div className={`absolute top-0.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white transition-all duration-200 ${
+                    defaultFormData.isActive ? 'left-5 sm:left-6' : 'left-0.5'
                   }`}></div>
                 </div>
               </div>
-              <span className="text-sm font-medium text-gray-700">Active Term</span>
+              <span className="text-xs sm:text-sm font-medium text-gray-700">Active Term</span>
             </label>
             
             {!isEdit && (
-              <label className="flex items-center space-x-3 cursor-pointer">
+              <label className="flex items-center gap-2 sm:gap-3 cursor-pointer">
                 <div className="relative">
                   <input
                     type="checkbox"
@@ -646,15 +797,15 @@ const TermManagement = () => {
                     className="sr-only"
                     defaultChecked={defaultFormData.isCurrent}
                   />
-                  <div className={`w-12 h-6 rounded-full transition-all duration-200 ${
+                  <div className={`w-10 sm:w-12 h-5 sm:h-6 rounded-full transition-all duration-200 ${
                     defaultFormData.isCurrent ? 'bg-green-600' : 'bg-gray-300'
                   }`}>
-                    <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all duration-200 ${
-                      defaultFormData.isCurrent ? 'left-7' : 'left-1'
+                    <div className={`absolute top-0.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white transition-all duration-200 ${
+                      defaultFormData.isCurrent ? 'left-5 sm:left-6' : 'left-0.5'
                     }`}></div>
                   </div>
                 </div>
-                <span className="text-sm font-medium text-gray-700">Set as Current Term</span>
+                <span className="text-xs sm:text-sm font-medium text-gray-700">Set as Current Term</span>
               </label>
             )}
           </div>
@@ -665,12 +816,12 @@ const TermManagement = () => {
       cancelButtonText: 'Cancel',
       confirmButtonColor: '#3b82f6',
       cancelButtonColor: '#6b7280',
-      width: 600,
+      width: window.innerWidth < 640 ? '95%' : 600,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl',
-        title: 'text-lg font-bold mb-4',
-        confirmButton: 'px-4 py-2.5 rounded-lg font-medium',
-        cancelButton: 'px-4 py-2.5 rounded-lg font-medium',
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+        title: 'text-base sm:text-lg font-bold mb-4',
+        confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm',
+        cancelButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm',
         htmlContainer: 'overflow-visible'
       },
       preConfirm: () => {
@@ -713,7 +864,7 @@ const TermManagement = () => {
       showConfirmButton: false,
       allowOutsideClick: false,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl'
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4'
       },
       didOpen: () => {
         MySwal.showLoading();
@@ -769,7 +920,7 @@ const TermManagement = () => {
       showConfirmButton: false,
       allowOutsideClick: false,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl'
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4'
       },
       didOpen: () => {
         MySwal.showLoading();
@@ -821,7 +972,7 @@ const TermManagement = () => {
       showConfirmButton: false,
       allowOutsideClick: false,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl'
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4'
       },
       didOpen: () => {
         MySwal.showLoading();
@@ -870,9 +1021,9 @@ const TermManagement = () => {
           confirmButtonColor: '#3b82f6',
           showCloseButton: true,
           customClass: {
-            popup: 'rounded-2xl border border-gray-200 shadow-xl',
-            title: 'text-lg font-bold',
-            confirmButton: 'px-4 py-2 rounded-lg font-medium'
+            popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+            title: 'text-base sm:text-lg font-bold',
+            confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
           }
         });
         
@@ -956,33 +1107,39 @@ const TermManagement = () => {
   }
 
   const isLoading = state.loadingStates.refreshing || state.loadingStates.terms;
+  const canManage = isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT');
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+    <div className="min-h-screen bg-gray-50 p-3 sm:p-4 md:p-5 lg:p-6">
       {/* Header */}
-      <div className="mb-8">
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-6">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <Calendar className="w-6 h-6 text-blue-600" />
+      <div className="mb-4 sm:mb-6 md:mb-8">
+        {/* Title and Actions */}
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4 sm:mb-6">
+          <div className="w-full lg:w-auto">
+            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+              <div className="p-1.5 sm:p-2 bg-blue-100 rounded-lg shrink-0">
+                <Calendar className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-blue-600" />
               </div>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">Term Management</h1>
-                <p className="text-gray-600">Manage academic terms and their configurations</p>
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 truncate">
+                  Term Management
+                </h1>
+                <p className="text-xs sm:text-sm text-gray-600 truncate">
+                  Manage academic terms and their configurations
+                </p>
               </div>
             </div>
             
-            {/* User Info */}
-            <div className="flex items-center gap-4 mt-4">
-              <div className="flex items-center gap-2">
-                <User className="w-4 h-4 text-gray-500" />
-                <span className="text-sm text-gray-700">
+            {/* User Info - Stack on mobile */}
+            <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-4 mt-2 sm:mt-3">
+              <div className="flex items-center gap-1 sm:gap-2">
+                <User className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
+                <span className="text-[10px] sm:text-xs text-gray-700 truncate max-w-32 sm:max-w-none">
                   {user?.fullName || user?.username || user?.email || 'User'}
                 </span>
               </div>
-              <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-gray-500" />
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Shield className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
                 <div className="flex gap-1">
                   {user?.role && <RoleBadge role={user.role} />}
                 </div>
@@ -990,39 +1147,40 @@ const TermManagement = () => {
             </div>
           </div>
           
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* Action Buttons - Stack on mobile */}
+          <div className="flex flex-col xs:flex-row w-full lg:w-auto gap-2">
             <button
               onClick={() => logout()}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
+              className="flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
             >
-              <LogOut className="w-4 h-4" />
-              Logout
+              <LogOut className="w-3 h-3 sm:w-4 sm:h-4" />
+              <span>Logout</span>
             </button>
             <button
               onClick={refreshAllData}
               disabled={isLoading}
-              className="flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-700 px-4 py-3 rounded-xl border border-gray-200 shadow-sm disabled:opacity-50 transition-all"
+              className="flex items-center justify-center gap-1 sm:gap-2 bg-white hover:bg-gray-50 text-gray-700 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg border border-gray-200 shadow-sm disabled:opacity-50 transition-all text-xs sm:text-sm"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-              {isLoading ? 'Refreshing...' : 'Refresh Data'}
+              <RefreshCw className={`w-3 h-3 sm:w-4 sm:h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              {isLoading ? 'Refreshing...' : 'Refresh'}
             </button>
-            {(isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT')) && (
+            {canManage && (
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => showTermForm()}
                 disabled={state.loadingStates.savingTerm}
-                className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium py-2.5 px-5 rounded-xl flex items-center shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50"
+                className="flex items-center justify-center gap-1 sm:gap-2 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg shadow-lg hover:shadow-xl transition-all text-xs sm:text-sm disabled:opacity-50"
               >
                 {state.loadingStates.savingTerm ? (
                   <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Creating...
+                    <Loader2 className="w-3 h-3 sm:w-4 sm:h-4 animate-spin" />
+                    <span>Creating...</span>
                   </>
                 ) : (
                   <>
-                    <Plus className="w-5 h-5 mr-2" />
-                    Create New Term
+                    <Plus className="w-3 h-3 sm:w-4 sm:h-4" />
+                    <span>New Term</span>
                   </>
                 )}
               </motion.button>
@@ -1030,62 +1188,68 @@ const TermManagement = () => {
           </div>
         </div>
 
-        {/* Current Term Card */}
+        {/* Current Term Card - Mobile Optimized */}
         {state.currentTerm && (
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8 bg-linear-to-r from-blue-600 to-purple-600 rounded-2xl shadow-xl p-6 text-white relative overflow-hidden"
+            className="mb-4 sm:mb-6 bg-linear-to-r from-blue-600 to-purple-600 rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 text-white relative overflow-hidden"
           >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
+            <div className="absolute top-0 right-0 w-24 sm:w-32 h-24 sm:h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
             <div className="relative z-10">
-              <div className="flex justify-between items-center">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
                 <div>
-                  <div className="flex items-center mb-2">
-                    <Calendar className="w-6 h-6 mr-2" />
-                    <p className="text-sm font-medium opacity-90">CURRENT TERM</p>
+                  <div className="flex items-center mb-1 sm:mb-2">
+                    <Calendar className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
+                    <p className="text-[10px] sm:text-xs font-medium opacity-90">CURRENT TERM</p>
                   </div>
-                  <h2 className="text-3xl font-bold mt-1 mb-4">{state.currentTerm.termName}</h2>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl">
-                      <p className="text-sm opacity-90">Academic Year</p>
-                      <p className="text-xl font-semibold">{state.currentTerm.academicYear}</p>
+                  <h2 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold mt-1 mb-2 sm:mb-3">
+                    {state.currentTerm.termName}
+                  </h2>
+                  
+                  {/* 2x2 grid on mobile, 4 columns on desktop */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
+                    <div className="bg-white/10 backdrop-blur-sm p-2 sm:p-3 md:p-4 rounded-lg">
+                      <p className="text-[8px] sm:text-xs opacity-90">Academic Year</p>
+                      <p className="text-xs sm:text-sm md:text-base lg:text-xl font-semibold truncate">
+                        {state.currentTerm.academicYear}
+                      </p>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl">
-                      <p className="text-sm opacity-90">Start Date</p>
-                      <p className="text-xl font-semibold">
+                    <div className="bg-white/10 backdrop-blur-sm p-2 sm:p-3 md:p-4 rounded-lg">
+                      <p className="text-[8px] sm:text-xs opacity-90">Start</p>
+                      <p className="text-xs sm:text-sm md:text-base lg:text-xl font-semibold truncate">
                         {state.currentTerm.startDate ? new Date(state.currentTerm.startDate).toLocaleDateString('en-US', {
-                          month: 'long',
-                          day: 'numeric',
-                          year: 'numeric'
-                        }) : 'Not set'}
+                          month: 'short',
+                          day: 'numeric'
+                        }) : 'N/A'}
                       </p>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl">
-                      <p className="text-sm opacity-90">End Date</p>
-                      <p className="text-xl font-semibold">
+                    <div className="bg-white/10 backdrop-blur-sm p-2 sm:p-3 md:p-4 rounded-lg">
+                      <p className="text-[8px] sm:text-xs opacity-90">End</p>
+                      <p className="text-xs sm:text-sm md:text-base lg:text-xl font-semibold truncate">
                         {state.currentTerm.endDate ? new Date(state.currentTerm.endDate).toLocaleDateString('en-US', {
-                          month: 'long',
-                          day: 'numeric',
-                          year: 'numeric'
-                        }) : 'Not set'}
+                          month: 'short',
+                          day: 'numeric'
+                        }) : 'N/A'}
                       </p>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl">
-                      <p className="text-sm opacity-90">Fee Due Date</p>
-                      <p className="text-xl font-semibold">
+                    <div className="bg-white/10 backdrop-blur-sm p-2 sm:p-3 md:p-4 rounded-lg">
+                      <p className="text-[8px] sm:text-xs opacity-90">Fee Due</p>
+                      <p className="text-xs sm:text-sm md:text-base lg:text-xl font-semibold truncate">
                         {state.currentTerm.feeDueDate ? new Date(state.currentTerm.feeDueDate).toLocaleDateString('en-US', {
-                          month: 'long',
-                          day: 'numeric',
-                          year: 'numeric'
-                        }) : 'Not set'}
+                          month: 'short',
+                          day: 'numeric'
+                        }) : 'N/A'}
                       </p>
                     </div>
                   </div>
                 </div>
-                <div className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium flex items-center">
-                  <div className="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></div>
-                  ACTIVE
+                
+                <div className="flex items-center gap-2 self-start sm:self-center">
+                  <div className="bg-white/20 backdrop-blur-sm px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-medium flex items-center">
+                    <div className="w-1.5 h-1.5 bg-green-400 rounded-full mr-1.5 animate-pulse"></div>
+                    ACTIVE
+                  </div>
                 </div>
               </div>
             </div>
@@ -1093,169 +1257,236 @@ const TermManagement = () => {
         )}
 
         {/* Quick Actions */}
-        <div className="mb-8">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="mb-4 sm:mb-6 md:mb-8">
+          <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-800 mb-2 sm:mb-3 md:mb-4 px-1">
+            Quick Actions
+          </h2>
+          <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 sm:gap-3 md:gap-4">
             {quickActions.map((action, index) => (
-              <motion.div
+              <QuickActionCard
                 key={index}
-                whileHover={{ y: -4 }}
-                className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 cursor-pointer group"
-                onClick={action.action || (() => navigate(action.link))}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && (action.action ? action.action() : navigate(action.link))}
-              >
-                <div className="flex items-start">
-                  <div className={`p-3 rounded-lg ${action.color} mr-3 group-hover:scale-110 transition-transform duration-300`}>
-                    <action.icon className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900 mb-1">{action.title}</h3>
-                    <p className="text-sm text-gray-600">{action.description}</p>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-gray-600 transition-colors" />
-                </div>
-              </motion.div>
+                action={action}
+                index={index}
+                navigate={navigate}
+              />
             ))}
           </div>
         </div>
       </div>
 
-      {/* Terms List */}
-      <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
-        <div className="p-6 border-b border-gray-100">
-          <div className="flex justify-between items-center">
+      {/* Terms List Section */}
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+        <div className="p-4 sm:p-5 md:p-6 border-b border-gray-100">
+          <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold text-gray-800">All Academic Terms</h2>
-              <p className="text-gray-600 mt-1">Manage and configure academic terms</p>
+              <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-800">All Academic Terms</h2>
+              <p className="text-xs sm:text-sm text-gray-600 mt-0.5">Manage and configure academic terms</p>
             </div>
-            <div className="text-sm text-gray-600">
-              {state.terms.length} term{state.terms.length !== 1 ? 's' : ''}
+            <div className="flex items-center gap-2">
+              <span className="text-xs sm:text-sm text-gray-600 bg-gray-100 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg">
+                {state.terms.length} term{state.terms.length !== 1 ? 's' : ''}
+              </span>
+              
+              {/* View toggle for mobile */}
+              <select
+                value={viewMode}
+                onChange={(e) => setViewMode(e.target.value)}
+                className="sm:hidden text-xs border border-gray-300 rounded-lg px-2 py-1.5"
+              >
+                <option value="cards">Card View</option>
+                <option value="table">Table View</option>
+              </select>
             </div>
           </div>
         </div>
         
-        <div className="p-6">
+        <div className="p-3 sm:p-4 md:p-6">
           {state.loadingStates.terms ? (
             <LoadingSpinner text="Loading terms..." />
           ) : state.errors.terms ? (
-            <div className="text-center py-12">
-              <AlertCircle className="w-16 h-16 text-red-300 mx-auto mb-4" />
-              <p className="text-gray-700 mb-4">{state.errors.terms}</p>
+            <div className="text-center py-8 sm:py-12">
+              <AlertCircle className="w-12 h-12 sm:w-16 sm:h-16 text-red-300 mx-auto mb-3 sm:mb-4" />
+              <p className="text-sm sm:text-base text-gray-700 mb-3 sm:mb-4">{state.errors.terms}</p>
               <button
                 onClick={fetchTerms}
-                className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="px-3 sm:px-4 py-2 sm:py-2.5 bg-blue-600 text-white text-xs sm:text-sm rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Retry
               </button>
             </div>
           ) : state.terms.length === 0 ? (
-            <div className="text-center py-12">
-              <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No terms found</h3>
-              <p className="text-gray-600 mb-6">Create your first academic term to get started</p>
-              {(isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT')) && (
+            <div className="text-center py-8 sm:py-12">
+              <Calendar className="w-12 h-12 sm:w-16 sm:h-16 text-gray-400 mx-auto mb-3 sm:mb-4" />
+              <h3 className="text-sm sm:text-base font-medium text-gray-900 mb-1 sm:mb-2">No terms found</h3>
+              <p className="text-xs sm:text-sm text-gray-600 mb-4 sm:mb-6">Create your first academic term to get started</p>
+              {canManage && (
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => showTermForm()}
-                  className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium py-2.5 px-5 rounded-xl flex items-center shadow-lg hover:shadow-xl transition-all duration-200 mx-auto"
+                  className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium py-2 sm:py-2.5 px-4 sm:px-5 rounded-lg flex items-center shadow-lg hover:shadow-xl transition-all duration-200 mx-auto text-xs sm:text-sm"
                 >
-                  <Plus className="w-5 h-5 mr-2" />
+                  <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
                   Create New Term
                 </motion.button>
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead>
-                  <tr className="bg-gray-50">
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Term
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Academic Year
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Duration
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Fee Due Date
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Status
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
+            <>
+              {/* Mobile swipe hint */}
+              {viewMode === 'table' && (
+                <div className="xs:hidden flex justify-end mb-2 px-2">
+                  <span className="text-[10px] text-gray-400 flex items-center gap-1">
+                    ← Swipe for more →
+                  </span>
+                </div>
+              )}
+              
+              {/* Conditional rendering based on view mode */}
+              {viewMode === 'cards' ? (
+                // Card view for mobile
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   {state.terms.map((term) => (
-                    <motion.tr
+                    <TermCard
                       key={term.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className={`hover:bg-gray-50 transition-colors ${
-                        term.isCurrent ? 'bg-blue-50' : ''
-                      }`}
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center">
-                          {term.isCurrent && (
-                            <div className="w-2 h-2 bg-green-500 rounded-full mr-3 animate-pulse"></div>
-                          )}
-                          <div>
-                            <span className="font-semibold text-gray-900">{term.termName}</span>
-                            {term.isCurrent && (
-                              <span className="ml-2 text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
-                                Current
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-gray-900 font-medium">{term.academicYear}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm text-gray-900">
-                          {term.startDate ? new Date(term.startDate).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric'
-                          }) : 'N/A'}
-                          <span className="mx-2">→</span>
-                          {term.endDate ? new Date(term.endDate).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          }) : 'N/A'}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-800">
-                          <Calendar className="w-3 h-3 mr-1" />
-                          {term.feeDueDate ? new Date(term.feeDueDate).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric'
-                          }) : 'Not set'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${
-                          term.isCurrent
-                            ? 'bg-green-100 text-green-800'
-                            : term.isActive
-                            ? 'bg-blue-100 text-blue-800'
-                            : 'bg-gray-100 text-gray-800'
-                        }`}>
-                          {term.isCurrent ? 'Current' : term.isActive ? 'Active' : 'Inactive'}
-                        </span>
-                      </td>
-                    </motion.tr>
+                      term={term}
+                      isAdmin={isAdmin}
+                      isAccountant={isAccountant}
+                      hasRole={hasRole}
+                      onEdit={() => showTermForm(term)}
+                      onDelete={handleDelete}
+                      onSetCurrent={handleSetCurrent}
+                    />
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </div>
+              ) : (
+                // Table view for desktop (with horizontal scroll on mobile)
+                <div className="overflow-x-auto -mx-1 px-1">
+                  <table className="min-w-150 xs:min-w-full divide-y divide-gray-200">
+                    <thead>
+                      <tr className="bg-gray-50">
+                        <th className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                          Term
+                        </th>
+                        <th className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                          Academic Year
+                        </th>
+                        <th className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                          Duration
+                        </th>
+                        <th className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                          Fee Due Date
+                        </th>
+                        <th className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                          Status
+                        </th>
+                        {canManage && (
+                          <th className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                            Actions
+                          </th>
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {state.terms.map((term) => (
+                        <motion.tr
+                          key={term.id}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className={`hover:bg-gray-50 transition-colors ${
+                            term.isCurrent ? 'bg-blue-50' : ''
+                          }`}
+                        >
+                          <td className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4">
+                            <div className="flex items-center">
+                              {term.isCurrent && (
+                                <div className="w-1.5 h-1.5 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+                              )}
+                              <div>
+                                <span className="text-xs sm:text-sm font-semibold text-gray-900">{term.termName}</span>
+                                {term.isCurrent && (
+                                  <span className="ml-2 text-[8px] sm:text-[10px] bg-green-100 text-green-800 px-1 sm:px-2 py-0.5 rounded-full">
+                                    Current
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4">
+                            <span className="text-xs sm:text-sm text-gray-900 font-medium">{term.academicYear}</span>
+                          </td>
+                          <td className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4">
+                            <div className="text-[10px] sm:text-xs text-gray-900 whitespace-nowrap">
+                              {term.startDate ? new Date(term.startDate).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric'
+                              }) : 'N/A'}
+                              <span className="mx-1">→</span>
+                              {term.endDate ? new Date(term.endDate).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric'
+                              }) : 'N/A'}
+                            </div>
+                          </td>
+                          <td className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4">
+                            <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-[8px] sm:text-[10px] font-medium bg-amber-100 text-amber-800">
+                              <Calendar className="w-2 h-2 sm:w-3 sm:h-3 mr-0.5 sm:mr-1" />
+                              {term.feeDueDate ? new Date(term.feeDueDate).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric'
+                              }) : 'Not set'}
+                            </span>
+                          </td>
+                          <td className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4">
+                            <span className={`inline-flex items-center px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-[8px] sm:text-[10px] font-semibold ${
+                              term.isCurrent
+                                ? 'bg-green-100 text-green-800'
+                                : term.isActive
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-gray-100 text-gray-800'
+                            }`}>
+                              {term.isCurrent ? 'Current' : term.isActive ? 'Active' : 'Inactive'}
+                            </span>
+                          </td>
+                          {canManage && (
+                            <td className="px-3 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4">
+                              <div className="flex items-center gap-1 sm:gap-2">
+                                <button
+                                  onClick={() => showTermForm(term)}
+                                  className="p-1 sm:p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                  title="Edit term"
+                                >
+                                  <Edit2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                                </button>
+                                {!term.isCurrent && (
+                                  <>
+                                    <button
+                                      onClick={() => handleSetCurrent(term.id)}
+                                      className="p-1 sm:p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                                      title="Set as current term"
+                                    >
+                                      <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
+                                    </button>
+                                    <button
+                                      onClick={() => handleDelete(term.id)}
+                                      className="p-1 sm:p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                      title="Delete term"
+                                    >
+                                      <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </td>
+                          )}
+                        </motion.tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

@@ -5,14 +5,25 @@ import Sidebar from './Sidebar';
 
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false); // Add this state for mobile search
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
 
+  const toggleSearch = () => {
+    setSearchOpen(!searchOpen);
+  };
+
   return (
     <div className="h-screen flex flex-col overflow-hidden">
-      <Header onToggleSidebar={toggleSidebar} sidebarOpen={sidebarOpen} />
+      {/* Pass both sidebar and search props to Header */}
+      <Header 
+        onToggleSidebar={toggleSidebar} 
+        sidebarOpen={sidebarOpen}
+        isSearchOpen={searchOpen}
+        onToggleSearch={toggleSearch}
+      />
       
       <div className="flex flex-1 overflow-hidden">
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
@@ -30,6 +41,14 @@ const Layout = () => {
           </div>
         </main>
       </div>
+
+      {/* Optional: Add overlay for mobile search if needed */}
+      {searchOpen && (
+        <div 
+          className="md:hidden fixed inset-0 bg-black/20 backdrop-blur-sm z-40"
+          onClick={() => setSearchOpen(false)}
+        />
+      )}
     </div>
   );
 };

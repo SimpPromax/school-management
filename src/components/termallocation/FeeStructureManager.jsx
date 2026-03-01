@@ -35,13 +35,17 @@ import {
   ChevronDown,
   Zap,
   Users,
-  Folder
+  Folder,
+  Menu
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import axios from 'axios';
 import { useAuth } from '../../contexts/AuthContext';
+
+
+const motionObject = motion; // Used for animations throughout the component
 
 const MySwal = withReactContent(Swal);
 
@@ -56,9 +60,9 @@ const showSuccessAlert = (title, message) => {
     confirmButtonColor: '#10b981',
     showCloseButton: true,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold',
-      confirmButton: 'px-4 py-2 rounded-lg font-medium'
+      popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+      title: 'text-base sm:text-lg font-bold',
+      confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
     }
   });
 };
@@ -72,9 +76,9 @@ const showErrorAlert = (title, message) => {
     confirmButtonColor: '#ef4444',
     showCloseButton: true,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold',
-      confirmButton: 'px-4 py-2 rounded-lg font-medium'
+      popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+      title: 'text-base sm:text-lg font-bold',
+      confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
     }
   });
 };
@@ -88,10 +92,10 @@ const showWarningAlert = (title, message) => {
     cancelButtonColor: '#6b7280',
     showCloseButton: true,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold',
-      confirmButton: 'px-4 py-2 rounded-lg font-medium',
-      cancelButton: 'px-4 py-2 rounded-lg font-medium'
+      popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+      title: 'text-base sm:text-lg font-bold',
+      confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm',
+      cancelButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
     },
     showConfirmButton: true,
     showCancelButton: false,
@@ -111,10 +115,10 @@ const showConfirmDialog = (title, message, confirmText, cancelText) => {
     cancelButtonColor: '#6b7280',
     reverseButtons: true,
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold',
-      confirmButton: 'px-4 py-2 rounded-lg font-medium',
-      cancelButton: 'px-4 py-2 rounded-lg font-medium'
+      popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+      title: 'text-base sm:text-lg font-bold',
+      confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm',
+      cancelButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
     }
   });
 };
@@ -242,9 +246,9 @@ const handleUnauthorized = () => {
     icon: 'warning',
     confirmButtonText: 'Login',
     customClass: {
-      popup: 'rounded-2xl border border-gray-200 shadow-xl',
-      title: 'text-lg font-bold',
-      confirmButton: 'px-4 py-2 rounded-lg font-medium'
+      popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+      title: 'text-base sm:text-lg font-bold',
+      confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm'
     }
   }).then(() => {
     window.location.href = '/login';
@@ -262,9 +266,9 @@ const LoadingSpinner = ({ size = 'md', text = 'Loading...' }) => {
   };
   
   return (
-    <div className="flex flex-col items-center justify-center p-4">
+    <div className="flex flex-col items-center justify-center p-4 min-h-32 sm:min-h-40">
       <Loader2 className={`${sizeClasses[size]} animate-spin text-blue-600 mb-2`} />
-      <span className="text-sm text-gray-600">{text}</span>
+      <span className="text-xs sm:text-sm text-gray-600">{text}</span>
     </div>
   );
 };
@@ -283,14 +287,125 @@ const RoleBadge = ({ role }) => {
   const color = roleColors[normalizedRole] || 'bg-gray-100 text-gray-800 border-gray-200';
   
   return (
-    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${color}`}>
-      <Shield className="w-3 h-3" />
+    <span className={`inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium border ${color}`}>
+      <Shield className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
       {normalizedRole.charAt(0).toUpperCase() + normalizedRole.slice(1)}
     </span>
   );
 };
 
-// Fee Type Icons
+// Mobile-optimized Quick Action Card
+const QuickActionCard = ({ action, index, navigate }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.05 }}
+      whileHover={{ y: -2 }}
+      className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 cursor-pointer group"
+      onClick={action.onClick || (() => action.link && navigate(action.link))}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' && (action.onClick?.() || (action.link && navigate(action.link)))}
+    >
+      <div className="flex items-start gap-2 sm:gap-3">
+        <div className={`p-2 sm:p-2.5 rounded-lg ${action.color} group-hover:scale-110 transition-transform duration-300 shrink-0`}>
+          <action.icon className="w-4 h-4 sm:w-5 sm:h-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-gray-900 text-xs sm:text-sm mb-0.5 truncate">{action.title}</h3>
+          <p className="text-[10px] sm:text-xs text-gray-600 truncate">{action.description}</p>
+        </div>
+        <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors shrink-0" />
+      </div>
+    </motion.div>
+  );
+};
+
+// Mobile-optimized Fee Structure Card
+const FeeStructureCard = ({ structure, termName, total, isAdmin, isAccountant, hasRole, onEdit, onDelete, onBillGrade, selectedGrade }) => {
+  const canManage = isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT');
+  const isAdminOnly = isAdmin && hasRole('ADMIN');
+  
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="p-3 sm:p-4 rounded-xl border border-gray-200 hover:shadow-md transition-shadow bg-white"
+    >
+      {/* Header with grade and status */}
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-indigo-100 rounded-lg flex items-center justify-center shrink-0">
+            <span className="font-bold text-indigo-600 text-xs sm:text-sm">
+              {structure.grade?.replace('Grade ', 'G')}
+            </span>
+          </div>
+          <div>
+            <h3 className="font-bold text-gray-900 text-sm sm:text-base">{structure.grade}</h3>
+            <p className="text-[10px] sm:text-xs text-gray-600 truncate max-w-32 sm:max-w-40">{termName}</p>
+          </div>
+        </div>
+        <span className={`px-2 py-0.5 rounded-full text-[8px] sm:text-[10px] font-medium ${
+          structure.isActive
+            ? 'bg-green-100 text-green-800'
+            : 'bg-gray-100 text-gray-800'
+        }`}>
+          {structure.isActive ? 'Active' : 'Inactive'}
+        </span>
+      </div>
+
+      {/* Total Fee */}
+      <div className="mb-3 p-2 bg-indigo-50 rounded-lg">
+        <p className="text-[8px] sm:text-[10px] text-gray-600">Total Fee</p>
+        <p className="text-base sm:text-lg md:text-xl font-bold text-indigo-600">
+          KES {total.toLocaleString()}
+        </p>
+      </div>
+
+      {/* Match indicator */}
+      {selectedGrade && extractGradeNumber(selectedGrade) === extractGradeNumber(structure.grade) && (
+        <div className="mb-3 px-2 py-1 bg-green-50 border border-green-200 rounded-lg">
+          <p className="text-[8px] sm:text-[10px] text-green-700 flex items-center">
+            <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-1" />
+            Matches selected filter: {selectedGrade}
+          </p>
+        </div>
+      )}
+
+      {/* Action Buttons */}
+      {canManage && (
+        <div className="flex flex-wrap gap-2 mt-3 pt-2 border-t border-gray-100">
+          <button
+            onClick={() => onEdit(structure)}
+            className="flex-1 flex items-center justify-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-medium transition-colors"
+          >
+            <Edit2 className="w-3 h-3" />
+            Edit
+          </button>
+          <button
+            onClick={() => onBillGrade(structure)}
+            className="flex-1 flex items-center justify-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-700 py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-medium transition-colors"
+          >
+            <Zap className="w-3 h-3" />
+            Bill Grade
+          </button>
+          {isAdminOnly && (
+            <button
+              onClick={() => onDelete(structure.id)}
+              className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+              title="Delete"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      )}
+    </motion.div>
+  );
+};
+
+// Fee Type Icon
 const FeeTypeIcon = ({ type }) => {
   const icons = {
     TUITION: GraduationCap,
@@ -308,7 +423,7 @@ const FeeTypeIcon = ({ type }) => {
   
   const Icon = icons[type] || DollarSign;
   
-  return <Icon className="w-5 h-5" />;
+  return <Icon className="w-4 h-4 sm:w-5 sm:h-5" />;
 };
 
 // Helper to extract numeric part from grade string
@@ -359,7 +474,6 @@ const CustomDropdown = ({
     }
     
     if (typeof option === 'object') {
-      // Handle object options
       if (displayKey && option[displayKey] !== undefined) {
         const displayValue = option[displayKey];
         return displayValue === null || displayValue === undefined ? '' : String(displayValue);
@@ -375,7 +489,6 @@ const CustomDropdown = ({
         const gradeValue = option.grade;
         return gradeValue === null || gradeValue === undefined ? '' : String(gradeValue);
       }
-      // Fallback: try to stringify
       try {
         return JSON.stringify(option);
       } catch {
@@ -383,7 +496,6 @@ const CustomDropdown = ({
       }
     }
     
-    // If it's not an object, return as string
     return String(option || '');
   };
 
@@ -401,11 +513,9 @@ const CustomDropdown = ({
         const idValue = option.id;
         return idValue === null || idValue === undefined ? '' : String(idValue);
       }
-      // If no id found, use display value as fallback
       return getDisplayValue(option);
     }
     
-    // If it's not an object, return as string
     return String(option || '');
   };
 
@@ -415,7 +525,6 @@ const CustomDropdown = ({
     setIsOpen(false);
   };
 
-  // Find selected display value
   const selectedOption = options.find(option => {
     const optionValue = getOptionValue(option);
     return optionValue === value || optionValue === String(value);
@@ -428,12 +537,12 @@ const CustomDropdown = ({
   return (
     <div className={`relative ${className}`} ref={dropdownRef}>
       {label && (
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
+        <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
           {label}
           {required && <span className="text-red-500 ml-1">*</span>}
           {loading && (
-            <span className="ml-2 text-xs text-blue-600">
-              <Loader2 className="w-3 h-3 inline animate-spin" /> {loadingText}
+            <span className="ml-2 text-[10px] sm:text-xs text-blue-600">
+              <Loader2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 inline animate-spin" /> {loadingText}
             </span>
           )}
         </label>
@@ -443,7 +552,7 @@ const CustomDropdown = ({
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled || loading}
-        className={`w-full px-4 py-3 rounded-lg border ${
+        className={`w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border text-xs sm:text-sm ${
           error 
             ? 'border-red-500 bg-red-50' 
             : isOpen
@@ -451,16 +560,16 @@ const CustomDropdown = ({
             : 'border-gray-300 hover:border-gray-400'
         } bg-white text-left flex justify-between items-center transition-all duration-200 disabled:bg-gray-50 disabled:cursor-not-allowed`}
       >
-        <span className={!selectedDisplayValue ? 'text-gray-400' : 'text-gray-900'}>
+        <span className={!selectedDisplayValue ? 'text-gray-400' : 'text-gray-900 truncate'}>
           {selectedDisplayValue || placeholder}
         </span>
-        <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${isOpen ? 'transform rotate-180' : ''}`} />
+        <ChevronDown className={`w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isOpen ? 'transform rotate-180' : ''}`} />
       </button>
       
       {isOpen && !loading && (
-        <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-auto">
+        <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 sm:max-h-60 overflow-auto">
           {options.length === 0 ? (
-            <div className="px-4 py-3 text-gray-500 text-center">No options available</div>
+            <div className="px-3 sm:px-4 py-2 sm:py-3 text-gray-500 text-center text-xs sm:text-sm">No options available</div>
           ) : (
             options.map((option, index) => {
               const optionValue = getOptionValue(option);
@@ -469,7 +578,7 @@ const CustomDropdown = ({
               return (
                 <div
                   key={optionValue || index}
-                  className={`px-4 py-3 cursor-pointer hover:bg-gray-50 transition-colors ${
+                  className={`px-3 sm:px-4 py-2 sm:py-3 cursor-pointer hover:bg-gray-50 transition-colors text-xs sm:text-sm ${
                     value === optionValue ? 'bg-indigo-50 text-indigo-700' : 'text-gray-900'
                   }`}
                   onClick={() => handleSelect(option)}
@@ -483,8 +592,8 @@ const CustomDropdown = ({
       )}
       
       {error && (
-        <p className="text-sm text-red-600 mt-1 flex items-center">
-          <AlertCircle className="w-4 h-4 mr-1" />
+        <p className="text-[10px] sm:text-xs text-red-600 mt-1 flex items-center">
+          <AlertCircle className="w-3 h-3 mr-1 shrink-0" />
           {error}
         </p>
       )}
@@ -624,7 +733,6 @@ const FeeStructureManager = () => {
     try {
       console.log('Fetching grades from API...');
       
-      // Try the new grades endpoint
       const response = await studentApi.get('/grades');
       console.log('Grades API response:', response);
       
@@ -633,7 +741,6 @@ const FeeStructureManager = () => {
       
       let gradesArray = [];
       
-      // Handle different response formats
       if (Array.isArray(gradesData)) {
         gradesArray = gradesData;
       } else if (gradesData && typeof gradesData === 'object') {
@@ -644,7 +751,6 @@ const FeeStructureManager = () => {
         } else if (Array.isArray(gradesData.grades)) {
           gradesArray = gradesData.grades;
         } else {
-          // Try to extract from any array in the object
           const values = Object.values(gradesData);
           const arrayValues = values.filter(v => Array.isArray(v));
           if (arrayValues.length > 0) {
@@ -655,25 +761,20 @@ const FeeStructureManager = () => {
       
       console.log('Raw grades array:', gradesArray);
       
-      // Clean, deduplicate, and sort grades
       gradesArray = [...new Set(gradesArray
         .filter(grade => grade != null && String(grade).trim() !== '')
         .map(grade => String(grade).trim())
       )].sort((a, b) => {
-        // Extract numbers from grade strings
         const numA = extractGradeNumber(a);
         const numB = extractGradeNumber(b);
         
-        // If both have numbers, compare numerically
         if (numA !== null && numB !== null) {
           return numA - numB;
         }
         
-        // If only one has number, put it first
         if (numA !== null) return -1;
         if (numB !== null) return 1;
         
-        // Otherwise sort alphabetically
         return a.localeCompare(b);
       });
       
@@ -701,7 +802,6 @@ const FeeStructureManager = () => {
       
       let termsArray = [];
       
-      // Handle different response formats
       if (Array.isArray(responseData)) {
         termsArray = responseData;
       } else if (responseData && typeof responseData === 'object') {
@@ -719,13 +819,11 @@ const FeeStructureManager = () => {
         }
       }
       
-      // Ensure terms is an array
       if (!Array.isArray(termsArray)) {
         console.warn('Terms data is not an array:', termsArray);
         termsArray = [];
       }
       
-      // Normalize term data
       termsArray = termsArray.map(term => ({
         id: term.id || term.termId,
         termName: term.termName || term.name || '',
@@ -742,7 +840,6 @@ const FeeStructureManager = () => {
         payload: termsArray
       });
       
-      // Set default selected term
       if (termsArray.length > 0 && !selectedTerm) {
         const currentTerm = termsArray.find(t => t.isCurrent);
         setSelectedTerm(currentTerm?.id || termsArray[0].id);
@@ -768,7 +865,6 @@ const FeeStructureManager = () => {
       const response = await feeApi.get(`/fee-structure/term/${selectedTerm}`);
       const feeData = handleApiResponse(response);
       
-      // Handle array or object response
       let feeStructuresArray = [];
       if (Array.isArray(feeData)) {
         feeStructuresArray = feeData;
@@ -785,18 +881,14 @@ const FeeStructureManager = () => {
       console.log('All fee structures from API:', feeStructuresArray);
       console.log('Selected grade:', selectedGrade);
       
-      // Filter by grade if selected and grade is not empty
       if (selectedGrade && selectedGrade !== '') {
-        // Extract numeric part from selected grade (e.g., "10" from "10-A")
         const selectedGradeNumber = extractGradeNumber(selectedGrade);
         console.log('Selected grade number extracted:', selectedGradeNumber);
         
         if (selectedGradeNumber !== null) {
-          // Filter structures where the grade matches the extracted number
           feeStructuresArray = feeStructuresArray.filter(structure => {
             if (!structure.grade) return false;
             
-            // Extract number from structure's grade (backend stores "10", "11", etc.)
             const structureGradeNumber = extractGradeNumber(structure.grade);
             console.log('Comparing:', {
               selectedGrade,
@@ -806,11 +898,9 @@ const FeeStructureManager = () => {
               match: structureGradeNumber === selectedGradeNumber
             });
             
-            // Compare the extracted numbers
             return structureGradeNumber === selectedGradeNumber;
           });
         } else {
-          // If we can't extract a number, do a string comparison
           feeStructuresArray = feeStructuresArray.filter(structure => 
             structure.grade === selectedGrade
           );
@@ -870,7 +960,7 @@ const FeeStructureManager = () => {
       showConfirmButton: false,
       allowOutsideClick: false,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl'
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4'
       },
       didOpen: () => {
         MySwal.showLoading();
@@ -885,7 +975,6 @@ const FeeStructureManager = () => {
       
       console.log('Auto-billing response:', responseData);
       
-      // Show success message with details
       let successMessage = 'Auto-billing completed successfully.';
       if (responseData) {
         if (responseData.billedCount !== undefined) {
@@ -899,7 +988,6 @@ const FeeStructureManager = () => {
       MySwal.close();
       showSuccessAlert('Auto-billing Complete', successMessage);
       
-      // Refresh data to show updated fee structures
       await refreshAllData();
       
     } catch (error) {
@@ -922,7 +1010,7 @@ const FeeStructureManager = () => {
       showConfirmButton: false,
       allowOutsideClick: false,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl'
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4'
       },
       didOpen: () => {
         MySwal.showLoading();
@@ -932,7 +1020,6 @@ const FeeStructureManager = () => {
     try {
       console.log('Auto-billing grade:', grade, 'term:', termId);
       
-      // First, get all students in this grade
       const studentsResponse = await studentApi.get(`/filter?grade=${encodeURIComponent(grade)}`);
       const studentsData = handleApiResponse(studentsResponse);
       
@@ -951,7 +1038,6 @@ const FeeStructureManager = () => {
         }
       }
       
-      // Filter active students
       const activeStudents = studentsArray.filter(student => 
         student.status === 'ACTIVE' || student.status === 'ENROLLED'
       );
@@ -986,7 +1072,7 @@ const FeeStructureManager = () => {
         showConfirmButton: false,
         allowOutsideClick: false,
         customClass: {
-          popup: 'rounded-2xl border border-gray-200 shadow-xl'
+          popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4'
         },
         didOpen: () => {
           MySwal.showLoading();
@@ -997,14 +1083,12 @@ const FeeStructureManager = () => {
       let failedCount = 0;
       const errors = [];
 
-      // Process each student in the grade
       for (const student of activeStudents) {
         try {
           const response = await feeApi.post(`/auto-bill/student/${student.id}/term/${termId}`);
           handleApiResponse(response);
           successCount++;
           
-          // Show progress for large batches
           if (activeStudents.length > 10) {
             const progress = Math.round((successCount + failedCount) / activeStudents.length * 100);
             console.log(`Progress: ${progress}% (${successCount + failedCount}/${activeStudents.length})`);
@@ -1019,7 +1103,6 @@ const FeeStructureManager = () => {
 
       MySwal.close();
 
-      // Show results
       let resultMessage = `Auto-billing for ${grade} completed: ${successCount} successful, ${failedCount} failed.`;
       
       if (failedCount > 0) {
@@ -1032,7 +1115,6 @@ const FeeStructureManager = () => {
         showSuccessAlert('Auto-billing Complete', resultMessage);
       }
       
-      // Refresh data
       await refreshAllData();
       
     } catch (error) {
@@ -1051,13 +1133,13 @@ const FeeStructureManager = () => {
     MySwal.fire({
       title: <span className="text-gray-900">Auto-billing</span>,
       html: (
-        <div className="text-left space-y-6 max-h-[70vh] overflow-y-auto pr-2">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-amber-100 rounded-lg">
-              <Zap className="w-6 h-6 text-amber-600" />
+        <div className="text-left space-y-4 sm:space-y-6 max-h-[70vh] overflow-y-auto px-2 sm:px-4">
+          <div className="flex items-start gap-2 sm:gap-3 mb-3 sm:mb-4">
+            <div className="p-1.5 sm:p-2 bg-amber-100 rounded-lg shrink-0">
+              <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
             </div>
             <div>
-              <p className="text-gray-700">
+              <p className="text-xs sm:text-sm text-gray-700">
                 Automatically generate fee bills for students based on their grade fee structures.
               </p>
             </div>
@@ -1065,12 +1147,12 @@ const FeeStructureManager = () => {
 
           {/* Term Selection */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
               Select Term <span className="text-red-500">*</span>
             </label>
             <select
               id="autoBillingTermId"
-              className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 bg-white"
+              className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 bg-white text-xs sm:text-sm"
               defaultValue={autoBillingState.selectedTermId}
             >
               <option value="">Select Term</option>
@@ -1084,7 +1166,7 @@ const FeeStructureManager = () => {
 
           {/* Auto-bill All Students Card */}
           <div 
-            className="bg-linear-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-xl p-5 cursor-pointer hover:shadow-lg transition-shadow"
+            className="bg-linear-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-xl p-3 sm:p-5 cursor-pointer hover:shadow-lg transition-shadow"
             onClick={() => {
               const termId = document.getElementById('autoBillingTermId').value;
               if (!termId) {
@@ -1096,12 +1178,12 @@ const FeeStructureManager = () => {
             }}
           >
             <div className="flex items-center">
-              <div className="p-3 bg-blue-100 rounded-lg mr-4">
-                <Users className="w-6 h-6 text-blue-600" />
+              <div className="p-2 sm:p-3 bg-blue-100 rounded-lg mr-2 sm:mr-4 shrink-0">
+                <Users className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
               </div>
-              <div className="flex-1">
-                <h3 className="font-bold text-gray-900 mb-1">Bill All Students</h3>
-                <p className="text-sm text-gray-700">
+              <div className="flex-1 min-w-0">
+                <h3 className="font-bold text-gray-900 text-sm sm:text-base mb-0.5">Bill All Students</h3>
+                <p className="text-[10px] sm:text-sm text-gray-700 truncate">
                   Bill ALL active students for the selected term
                 </p>
               </div>
@@ -1109,14 +1191,14 @@ const FeeStructureManager = () => {
           </div>
 
           {/* Auto-bill by Grade Section */}
-          <div className="bg-linear-to-r from-purple-50 to-purple-100 border border-purple-200 rounded-xl p-5">
-            <div className="mb-4">
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+          <div className="bg-linear-to-r from-purple-50 to-purple-100 border border-purple-200 rounded-xl p-3 sm:p-5">
+            <div className="mb-3 sm:mb-4">
+              <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                 Select Grade <span className="text-red-500">*</span>
               </label>
               <select
                 id="autoBillingGrade"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 bg-white"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 bg-white text-xs sm:text-sm"
                 defaultValue={autoBillingState.selectedGrade}
               >
                 <option value="">Select Grade</option>
@@ -1140,24 +1222,23 @@ const FeeStructureManager = () => {
                 MySwal.close();
                 handleAutoBillByGrade(grade, termId);
               }}
-              className="w-full bg-linear-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-medium py-3 px-4 rounded-xl flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-200"
+              className="w-full bg-linear-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-medium py-2 sm:py-3 px-3 sm:px-4 rounded-lg flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-200 text-xs sm:text-sm"
             >
-              <Folder className="w-5 h-5 mr-2" />
+              <Folder className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
               Bill by Grade
             </button>
           </div>
 
           {/* Info Box */}
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-            <div className="flex items-start">
-              <AlertTriangle className="w-5 h-5 text-yellow-600 mr-2 shrink-0" />
-              <div className="text-sm text-yellow-800">
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 sm:p-4">
+            <div className="flex items-start gap-1 sm:gap-2">
+              <AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-600 mt-0.5 shrink-0" />
+              <div className="text-[10px] sm:text-xs text-yellow-800">
                 <p className="font-medium mb-1">How auto-billing works:</p>
-                <ul className="list-disc pl-4 space-y-1">
+                <ul className="list-disc pl-3 sm:pl-4 space-y-0.5">
                   <li>Uses the grade fee structure defined in the system</li>
                   <li>Only bills active students with assigned grades</li>
                   <li>Skips students already billed for the term</li>
-                  <li>Updates student fee summaries automatically</li>
                 </ul>
               </div>
             </div>
@@ -1169,11 +1250,11 @@ const FeeStructureManager = () => {
       cancelButtonText: null,
       showConfirmButton: false,
       cancelButtonColor: '#6b7280',
-      width: 600,
+      width: window.innerWidth < 640 ? '95%' : 600,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl',
-        title: 'text-lg font-bold mb-4',
-        cancelButton: 'px-4 py-2.5 rounded-lg font-medium',
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+        title: 'text-base sm:text-lg font-bold mb-4',
+        cancelButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm',
         htmlContainer: 'overflow-visible'
       }
     });
@@ -1184,7 +1265,6 @@ const FeeStructureManager = () => {
   const showFeeStructureForm = (structure = null) => {
     const isEdit = !!structure;
     
-    // Find the matching grade from our grades array for editing
     let matchingGrade = structure?.grade || selectedGrade || '';
     if (structure && structure.grade) {
       const structureGradeNumber = extractGradeNumber(structure.grade);
@@ -1216,7 +1296,6 @@ const FeeStructureManager = () => {
       isActive: structure?.isActive !== false,
     };
 
-    // Function to calculate total
     const calculateTotal = (formData) => {
       const fees = [
         parseFloat(formData.tuitionFee) || 0,
@@ -1234,7 +1313,6 @@ const FeeStructureManager = () => {
       return fees.reduce((sum, fee) => sum + fee, 0);
     };
 
-    // Update total display function
     const updateTotalDisplay = () => {
       const tuitionFee = parseFloat(document.getElementById('tuitionFee')?.value) || 0;
       const basicFee = parseFloat(document.getElementById('basicFee')?.value) || 0;
@@ -1261,16 +1339,16 @@ const FeeStructureManager = () => {
     MySwal.fire({
       title: <span className="text-gray-900">{isEdit ? 'Edit Fee Structure' : 'Create Fee Structure'}</span>,
       html: (
-        <div className="text-left space-y-6 max-h-[70vh] overflow-y-auto pr-2">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Term Dropdown */}
+        <div className="text-left space-y-4 sm:space-y-6 max-h-[70vh] overflow-y-auto px-2 sm:px-4">
+          {/* Term and Grade - Stack on mobile, grid on tablet+ */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                 Term <span className="text-red-500">*</span>
               </label>
               <select
                 id="termId"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 bg-white"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 bg-white text-xs sm:text-sm"
                 defaultValue={defaultFormData.termId}
               >
                 <option value="">Select Term</option>
@@ -1282,14 +1360,13 @@ const FeeStructureManager = () => {
               </select>
             </div>
 
-            {/* Grade Dropdown */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                 Grade <span className="text-red-500">*</span>
               </label>
               <select
                 id="grade"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 bg-white"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 bg-white text-xs sm:text-sm"
                 defaultValue={defaultFormData.grade}
               >
                 <option value="">Select Grade</option>
@@ -1300,50 +1377,51 @@ const FeeStructureManager = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Fee Cards - Stack on mobile */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
             {/* Basic Fees Card */}
-            <div className="space-y-4 p-6 border rounded-xl bg-linear-to-br from-blue-50 to-blue-100 border-blue-200">
+            <div className="space-y-3 sm:space-y-4 p-3 sm:p-4 border rounded-xl bg-linear-to-br from-blue-50 to-blue-100 border-blue-200">
               <div className="flex items-center">
-                <div className="p-2 bg-blue-100 rounded-lg mr-3">
-                  <BookOpen className="w-5 h-5 text-blue-600" />
+                <div className="p-1.5 sm:p-2 bg-blue-100 rounded-lg mr-2 shrink-0">
+                  <BookOpen className="w-3 h-3 sm:w-4 sm:h-4 text-blue-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900">Basic Fees</h3>
+                <h3 className="font-semibold text-gray-900 text-xs sm:text-sm">Basic Fees</h3>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-2 sm:space-y-3">
                 <div>
-                  <label className="block text-sm text-gray-700 mb-1">Basic Fee</label>
+                  <label className="block text-[10px] sm:text-xs text-gray-700 mb-0.5">Basic Fee</label>
                   <input
                     type="number"
                     id="basicFee"
                     step="0.01"
                     min="0"
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:ring-opacity-20 transition-all duration-200"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:ring-opacity-20 transition-all duration-200 text-xs sm:text-sm"
                     defaultValue={defaultFormData.basicFee}
                     placeholder="0"
                     onInput={updateTotalDisplay}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-700 mb-1">Tuition Fee</label>
+                  <label className="block text-[10px] sm:text-xs text-gray-700 mb-0.5">Tuition Fee</label>
                   <input
                     type="number"
                     id="tuitionFee"
                     step="0.01"
                     min="0"
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:ring-opacity-20 transition-all duration-200"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:ring-opacity-20 transition-all duration-200 text-xs sm:text-sm"
                     defaultValue={defaultFormData.tuitionFee}
                     placeholder="0"
                     onInput={updateTotalDisplay}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-700 mb-1">Examination Fee</label>
+                  <label className="block text-[10px] sm:text-xs text-gray-700 mb-0.5">Examination Fee</label>
                   <input
                     type="number"
                     id="examinationFee"
                     step="0.01"
                     min="0"
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:ring-opacity-20 transition-all duration-200"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:ring-opacity-20 transition-all duration-200 text-xs sm:text-sm"
                     defaultValue={defaultFormData.examinationFee}
                     placeholder="0"
                     onInput={updateTotalDisplay}
@@ -1353,48 +1431,48 @@ const FeeStructureManager = () => {
             </div>
 
             {/* Optional Fees Card */}
-            <div className="space-y-4 p-6 border rounded-xl bg-linear-to-br from-green-50 to-green-100 border-green-200">
+            <div className="space-y-3 sm:space-y-4 p-3 sm:p-4 border rounded-xl bg-linear-to-br from-green-50 to-green-100 border-green-200">
               <div className="flex items-center">
-                <div className="p-2 bg-green-100 rounded-lg mr-3">
-                  <Trophy className="w-5 h-5 text-green-600" />
+                <div className="p-1.5 sm:p-2 bg-green-100 rounded-lg mr-2 shrink-0">
+                  <Trophy className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900">Optional Fees</h3>
+                <h3 className="font-semibold text-gray-900 text-xs sm:text-sm">Optional Fees</h3>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-2 sm:space-y-3">
                 <div>
-                  <label className="block text-sm text-gray-700 mb-1">Transport Fee</label>
+                  <label className="block text-[10px] sm:text-xs text-gray-700 mb-0.5">Transport Fee</label>
                   <input
                     type="number"
                     id="transportFee"
                     step="0.01"
                     min="0"
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-500 focus:ring-opacity-20 transition-all duration-200"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-500 focus:ring-opacity-20 transition-all duration-200 text-xs sm:text-sm"
                     defaultValue={defaultFormData.transportFee}
                     placeholder="0"
                     onInput={updateTotalDisplay}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-700 mb-1">Library Fee</label>
+                  <label className="block text-[10px] sm:text-xs text-gray-700 mb-0.5">Library Fee</label>
                   <input
                     type="number"
                     id="libraryFee"
                     step="0.01"
                     min="0"
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-500 focus:ring-opacity-20 transition-all duration-200"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-500 focus:ring-opacity-20 transition-all duration-200 text-xs sm:text-sm"
                     defaultValue={defaultFormData.libraryFee}
                     placeholder="0"
                     onInput={updateTotalDisplay}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-700 mb-1">Sports Fee</label>
+                  <label className="block text-[10px] sm:text-xs text-gray-700 mb-0.5">Sports Fee</label>
                   <input
                     type="number"
                     id="sportsFee"
                     step="0.01"
                     min="0"
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-500 focus:ring-opacity-20 transition-all duration-200"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-500 focus:ring-opacity-20 transition-all duration-200 text-xs sm:text-sm"
                     defaultValue={defaultFormData.sportsFee}
                     placeholder="0"
                     onInput={updateTotalDisplay}
@@ -1404,48 +1482,48 @@ const FeeStructureManager = () => {
             </div>
 
             {/* Additional Fees Card */}
-            <div className="space-y-4 p-6 border rounded-xl bg-linear-to-br from-purple-50 to-purple-100 border-purple-200">
+            <div className="space-y-3 sm:space-y-4 p-3 sm:p-4 border rounded-xl bg-linear-to-br from-purple-50 to-purple-100 border-purple-200">
               <div className="flex items-center">
-                <div className="p-2 bg-purple-100 rounded-lg mr-3">
-                  <Activity className="w-5 h-5 text-purple-600" />
+                <div className="p-1.5 sm:p-2 bg-purple-100 rounded-lg mr-2 shrink-0">
+                  <Activity className="w-3 h-3 sm:w-4 sm:h-4 text-purple-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900">Additional Fees</h3>
+                <h3 className="font-semibold text-gray-900 text-xs sm:text-sm">Additional Fees</h3>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-2 sm:space-y-3">
                 <div>
-                  <label className="block text-sm text-gray-700 mb-1">Activity Fee</label>
+                  <label className="block text-[10px] sm:text-xs text-gray-700 mb-0.5">Activity Fee</label>
                   <input
                     type="number"
                     id="activityFee"
                     step="0.01"
                     min="0"
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:ring-opacity-20 transition-all duration-200"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:ring-opacity-20 transition-all duration-200 text-xs sm:text-sm"
                     defaultValue={defaultFormData.activityFee}
                     placeholder="0"
                     onInput={updateTotalDisplay}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-700 mb-1">Hostel Fee</label>
+                  <label className="block text-[10px] sm:text-xs text-gray-700 mb-0.5">Hostel Fee</label>
                   <input
                     type="number"
                     id="hostelFee"
                     step="0.01"
                     min="0"
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:ring-opacity-20 transition-all duration-200"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:ring-opacity-20 transition-all duration-200 text-xs sm:text-sm"
                     defaultValue={defaultFormData.hostelFee}
                     placeholder="0"
                     onInput={updateTotalDisplay}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-700 mb-1">Uniform Fee</label>
+                  <label className="block text-[10px] sm:text-xs text-gray-700 mb-0.5">Uniform Fee</label>
                   <input
                     type="number"
                     id="uniformFee"
                     step="0.01"
                     min="0"
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:ring-opacity-20 transition-all duration-200"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:ring-opacity-20 transition-all duration-200 text-xs sm:text-sm"
                     defaultValue={defaultFormData.uniformFee}
                     placeholder="0"
                     onInput={updateTotalDisplay}
@@ -1455,28 +1533,29 @@ const FeeStructureManager = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Book Fee and Other Fees */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Book Fee</label>
+              <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">Book Fee</label>
               <input
                 type="number"
                 id="bookFee"
                 step="0.01"
                 min="0"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 text-xs sm:text-sm"
                 defaultValue={defaultFormData.bookFee}
                 placeholder="0"
                 onInput={updateTotalDisplay}
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Other Fees</label>
+              <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">Other Fees</label>
               <input
                 type="number"
                 id="otherFees"
                 step="0.01"
                 min="0"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-20 transition-all duration-200 text-xs sm:text-sm"
                 defaultValue={defaultFormData.otherFees}
                 placeholder="0"
                 onInput={updateTotalDisplay}
@@ -1484,8 +1563,9 @@ const FeeStructureManager = () => {
             </div>
           </div>
 
+          {/* Active Toggle */}
           <div className="flex items-center">
-            <label className="flex items-center space-x-3 cursor-pointer">
+            <label className="flex items-center gap-2 sm:gap-3 cursor-pointer">
               <div className="relative">
                 <input
                   type="checkbox"
@@ -1493,23 +1573,24 @@ const FeeStructureManager = () => {
                   className="sr-only"
                   defaultChecked={defaultFormData.isActive}
                 />
-                <div className={`w-12 h-6 rounded-full transition-all duration-200 ${
+                <div className={`w-10 sm:w-12 h-5 sm:h-6 rounded-full transition-all duration-200 ${
                   defaultFormData.isActive ? 'bg-indigo-600' : 'bg-gray-300'
                 }`}>
-                  <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all duration-200 ${
-                    defaultFormData.isActive ? 'left-7' : 'left-1'
+                  <div className={`absolute top-0.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white transition-all duration-200 ${
+                    defaultFormData.isActive ? 'left-5 sm:left-6' : 'left-0.5'
                   }`}></div>
                 </div>
               </div>
-              <span className="text-sm font-medium text-gray-700">Active Fee Structure</span>
+              <span className="text-xs sm:text-sm font-medium text-gray-700">Active Fee Structure</span>
             </label>
           </div>
 
-          <div className="border-t border-gray-100 pt-6">
-            <div className="flex justify-between items-center">
+          {/* Total Display */}
+          <div className="border-t border-gray-100 pt-4 sm:pt-6">
+            <div className="flex flex-col xs:flex-row xs:justify-between xs:items-center gap-2">
               <div>
-                <p className="text-sm text-gray-600">Total Fee Structure</p>
-                <div id="totalDisplay" className="text-3xl font-bold text-indigo-600">
+                <p className="text-[10px] sm:text-xs text-gray-600">Total Fee Structure</p>
+                <div id="totalDisplay" className="text-lg sm:text-xl md:text-2xl font-bold text-indigo-600">
                   KES {calculateTotal(defaultFormData).toLocaleString()}
                 </div>
               </div>
@@ -1522,12 +1603,12 @@ const FeeStructureManager = () => {
       cancelButtonText: 'Cancel',
       confirmButtonColor: '#3b82f6',
       cancelButtonColor: '#6b7280',
-      width: 900,
+      width: window.innerWidth < 640 ? '95%' : 900,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl',
-        title: 'text-lg font-bold mb-4',
-        confirmButton: 'px-4 py-2.5 rounded-lg font-medium',
-        cancelButton: 'px-4 py-2.5 rounded-lg font-medium',
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4',
+        title: 'text-base sm:text-lg font-bold mb-4',
+        confirmButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm',
+        cancelButton: 'px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm',
         htmlContainer: 'overflow-visible'
       },
       preConfirm: () => {
@@ -1577,7 +1658,7 @@ const FeeStructureManager = () => {
       showConfirmButton: false,
       allowOutsideClick: false,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl'
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4'
       },
       didOpen: () => {
         MySwal.showLoading();
@@ -1585,16 +1666,14 @@ const FeeStructureManager = () => {
     });
     
     try {
-      // Log the data being sent
       console.log('Form data before sending:', formData);
       
-      // Extract numeric grade from form data before sending
       const formGrade = formData.grade;
       const numericGrade = extractGradeNumber(formGrade)?.toString() || formGrade;
       
       const feeData = {
         termId: formData.termId,
-        grade: numericGrade, // Send the numeric grade to backend
+        grade: numericGrade,
         tuitionFee: parseFloat(formData.tuitionFee) || 0,
         basicFee: parseFloat(formData.basicFee) || 0,
         examinationFee: parseFloat(formData.examinationFee) || 0,
@@ -1666,7 +1745,7 @@ const FeeStructureManager = () => {
       showConfirmButton: false,
       allowOutsideClick: false,
       customClass: {
-        popup: 'rounded-2xl border border-gray-200 shadow-xl'
+        popup: 'rounded-2xl border border-gray-200 shadow-xl mx-2 sm:mx-4'
       },
       didOpen: () => {
         MySwal.showLoading();
@@ -1701,7 +1780,6 @@ const FeeStructureManager = () => {
       }
       
       try {
-        // Fetch grades first, then terms
         console.log('Starting initial data load...');
         await Promise.all([fetchGrades(), fetchTerms()]);
         console.log('Initial data load complete');
@@ -1779,33 +1857,39 @@ const FeeStructureManager = () => {
   }
 
   const isLoading = state.loadingStates.refreshing || state.loadingStates.feeStructures || gradesLoading;
+  const canManage = isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT');
+  const isAdminOnly = isAdmin && hasRole('ADMIN');
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+    <div className="min-h-screen bg-gray-50 p-3 sm:p-4 md:p-5 lg:p-6">
       {/* Header */}
-      <div className="mb-8">
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-6">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <DollarSign className="w-6 h-6 text-blue-600" />
+      <div className="mb-4 sm:mb-6 md:mb-8">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4 sm:mb-6">
+          <div className="w-full lg:w-auto">
+            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+              <div className="p-1.5 sm:p-2 bg-blue-100 rounded-lg shrink-0">
+                <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-blue-600" />
               </div>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">Fee Structure Management</h1>
-                <p className="text-gray-600">Configure fee structures for different grades and terms</p>
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 truncate">
+                  Fee Structure Management
+                </h1>
+                <p className="text-xs sm:text-sm text-gray-600 truncate">
+                  Configure fee structures for different grades and terms
+                </p>
               </div>
             </div>
             
             {/* User Info */}
-            <div className="flex items-center gap-4 mt-4">
-              <div className="flex items-center gap-2">
-                <User className="w-4 h-4 text-gray-500" />
-                <span className="text-sm text-gray-700">
+            <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-4 mt-2 sm:mt-3">
+              <div className="flex items-center gap-1 sm:gap-2">
+                <User className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
+                <span className="text-[10px] sm:text-xs text-gray-700 truncate max-w-32 sm:max-w-none">
                   {user?.fullName || user?.username || user?.email || 'User'}
                 </span>
               </div>
-              <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-gray-500" />
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Shield className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
                 <div className="flex gap-1">
                   {user?.role && <RoleBadge role={user.role} />}
                 </div>
@@ -1813,39 +1897,39 @@ const FeeStructureManager = () => {
             </div>
           </div>
           
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex flex-col xs:flex-row w-full lg:w-auto gap-2">
             <button
               onClick={() => logout()}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
+              className="flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
             >
-              <LogOut className="w-4 h-4" />
-              Logout
+              <LogOut className="w-3 h-3 sm:w-4 sm:h-4" />
+              <span>Logout</span>
             </button>
             <button
               onClick={refreshAllData}
               disabled={isLoading}
-              className="flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-700 px-4 py-3 rounded-xl border border-gray-200 shadow-sm disabled:opacity-50 transition-all"
+              className="flex items-center justify-center gap-1 sm:gap-2 bg-white hover:bg-gray-50 text-gray-700 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg border border-gray-200 shadow-sm disabled:opacity-50 transition-all text-xs sm:text-sm"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-              {isLoading ? 'Refreshing...' : 'Refresh Data'}
+              <RefreshCw className={`w-3 h-3 sm:w-4 sm:h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              {isLoading ? 'Refreshing...' : 'Refresh'}
             </button>
-            {(isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT')) && (
+            {canManage && (
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => showFeeStructureForm()}
                 disabled={state.loadingStates.savingStructure}
-                className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium py-2.5 px-5 rounded-xl flex items-center shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50"
+                className="flex items-center justify-center gap-1 sm:gap-2 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg shadow-lg hover:shadow-xl transition-all text-xs sm:text-sm disabled:opacity-50"
               >
                 {state.loadingStates.savingStructure ? (
                   <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Creating...
+                    <Loader2 className="w-3 h-3 sm:w-4 sm:h-4 animate-spin" />
+                    <span>Creating...</span>
                   </>
                 ) : (
                   <>
-                    <Plus className="w-5 h-5 mr-2" />
-                    Create Fee Structure
+                    <Plus className="w-3 h-3 sm:w-4 sm:h-4" />
+                    <span>Create</span>
                   </>
                 )}
               </motion.button>
@@ -1854,39 +1938,27 @@ const FeeStructureManager = () => {
         </div>
 
         {/* Quick Actions */}
-        <div className="mb-8">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="mb-4 sm:mb-6 md:mb-8">
+          <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-800 mb-2 sm:mb-3 md:mb-4 px-1">
+            Quick Actions
+          </h2>
+          <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 sm:gap-3 md:gap-4">
             {quickActions.map((action, index) => (
-              <motion.div
+              <QuickActionCard
                 key={index}
-                whileHover={{ y: -4 }}
-                className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 cursor-pointer group"
-                onClick={action.onClick || (() => action.link && navigate(action.link))}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && (action.onClick?.() || (action.link && navigate(action.link)))}
-              >
-                <div className="flex items-start">
-                  <div className={`p-3 rounded-lg ${action.color} mr-3 group-hover:scale-110 transition-transform duration-300`}>
-                    <action.icon className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900 mb-1">{action.title}</h3>
-                    <p className="text-sm text-gray-600">{action.description}</p>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-gray-600 transition-colors" />
-                </div>
-              </motion.div>
+                action={action}
+                index={index}
+                navigate={navigate}
+              />
             ))}
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl shadow-xl p-6 mb-6 border border-gray-100">
-        <h3 className="text-lg font-semibold mb-4 text-gray-800">Filter Fee Structures</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-xl p-3 sm:p-4 md:p-5 lg:p-6 mb-4 sm:mb-6 border border-gray-100">
+        <h3 className="text-sm sm:text-base md:text-lg font-semibold mb-3 sm:mb-4 text-gray-800">Filter Fee Structures</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-5 lg:gap-6">
           <div>
             <CustomDropdown
               label="Select Term"
@@ -1910,9 +1982,7 @@ const FeeStructureManager = () => {
               value={selectedGrade}
               onChange={(e) => setSelectedGrade(e.target.value)}
               options={[
-                // Add "All Grades" as the first option with empty string value
                 { id: '', name: 'All Grades' },
-                // Then add all actual grades
                 ...grades.map(grade => ({ 
                   id: grade, 
                   name: grade
@@ -1928,11 +1998,11 @@ const FeeStructureManager = () => {
           
           <div className="flex items-end">
             <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={fetchFeeStructures}
               disabled={state.loadingStates.feeStructures || !selectedTerm}
-              className="w-full bg-linear-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium py-3 px-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50"
+              className="w-full bg-linear-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 text-xs sm:text-sm"
             >
               {state.loadingStates.feeStructures ? 'Loading...' : 'Apply Filters'}
             </motion.button>
@@ -1941,84 +2011,87 @@ const FeeStructureManager = () => {
       </div>
 
       {/* Fee Structures List */}
-      <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
-        <div className="p-6 border-b border-gray-100">
-          <div className="flex justify-between items-center">
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+        <div className="p-3 sm:p-4 md:p-5 lg:p-6 border-b border-gray-100">
+          <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold text-gray-800">Fee Structures</h2>
-              <p className="text-gray-600 mt-1">
+              <h2 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-gray-800">Fee Structures</h2>
+              <p className="text-[10px] sm:text-xs text-gray-600 mt-0.5">
                 Showing {state.feeStructures.length} fee structure{state.feeStructures.length !== 1 ? 's' : ''}
                 {selectedGrade && selectedGrade !== '' ? ` for ${selectedGrade}` : ' for All Grades'}
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               {state.feeStructures.length > 0 && (
-                <div className="flex items-center space-x-2 text-sm text-gray-600">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <span>Active</span>
-                  <div className="w-2 h-2 bg-gray-400 rounded-full ml-3"></div>
-                  <span>Inactive</span>
+                <div className="flex items-center gap-2 sm:gap-3 text-[8px] sm:text-xs text-gray-600">
+                  <div className="flex items-center gap-1">
+                    <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
+                    <span>Active</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                    <span>Inactive</span>
+                  </div>
                 </div>
               )}
-              {/* Auto-billing Quick Button */}
-              {(isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT')) && (
+              {canManage && (
                 <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={showAutoBillingModal}
-                  className="flex items-center gap-2 bg-linear-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-medium py-2.5 px-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200"
+                  className="flex items-center gap-1 bg-linear-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-medium py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 text-[10px] sm:text-xs"
                 >
-                  <Zap className="w-4 h-4" />
-                  Auto-billing
+                  <Zap className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="hidden xs:inline">Auto-billing</span>
                 </motion.button>
               )}
             </div>
           </div>
         </div>
         
-        <div className="p-6">
+        <div className="p-3 sm:p-4 md:p-5 lg:p-6">
           {state.loadingStates.feeStructures ? (
-            <div className="text-center py-12">
+            <div className="text-center py-8 sm:py-12">
               <LoadingSpinner text="Loading fee structures..." />
             </div>
           ) : state.errors.feeStructures ? (
-            <div className="text-center py-12">
-              <AlertCircle className="w-16 h-16 text-red-300 mx-auto mb-4" />
-              <p className="text-gray-700 mb-4">{state.errors.feeStructures}</p>
+            <div className="text-center py-8 sm:py-12">
+              <AlertCircle className="w-12 h-12 sm:w-16 sm:h-16 text-red-300 mx-auto mb-3 sm:mb-4" />
+              <p className="text-xs sm:text-sm text-gray-700 mb-3 sm:mb-4">{state.errors.feeStructures}</p>
               <button
                 onClick={fetchFeeStructures}
-                className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="px-3 sm:px-4 py-2 sm:py-2.5 bg-blue-600 text-white text-xs sm:text-sm rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Retry
               </button>
             </div>
           ) : state.feeStructures.length === 0 ? (
-            <div className="text-center py-12">
-              <DollarSign className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No fee structures found</h3>
-              <p className="text-gray-600 mb-6">
+            <div className="text-center py-8 sm:py-12">
+              <DollarSign className="w-12 h-12 sm:w-16 sm:h-16 text-gray-400 mx-auto mb-3 sm:mb-4" />
+              <h3 className="text-sm sm:text-base font-medium text-gray-900 mb-1 sm:mb-2">No fee structures found</h3>
+              <p className="text-xs sm:text-sm text-gray-600 mb-4 sm:mb-6">
                 {selectedTerm ? 
                   `No fee structures for selected term${selectedGrade && selectedGrade !== '' ? ` and grade ${selectedGrade}` : ''}.` : 
                   'Select a term to view fee structures.'}
               </p>
               {grades.length === 0 && !gradesLoading && (
-                <div className="text-sm text-yellow-600 bg-yellow-50 p-3 rounded-lg mb-4">
-                  <AlertTriangle className="w-5 h-5 inline mr-2" />
-                  No active grades found in database. Please add students with grades first.
+                <div className="text-[10px] sm:text-xs text-yellow-600 bg-yellow-50 p-2 sm:p-3 rounded-lg mb-3 sm:mb-4 mx-auto max-w-xs">
+                  <AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
+                  No active grades found. Please add students with grades first.
                 </div>
               )}
-              {(isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT')) && (
-                <div className="flex gap-3 justify-center">
+              {canManage && (
+                <div className="flex flex-col xs:flex-row gap-2 sm:gap-3 justify-center">
                   <button
                     onClick={() => showFeeStructureForm()}
-                    className="text-indigo-600 hover:text-indigo-800 font-medium"
+                    className="text-indigo-600 hover:text-indigo-800 font-medium text-xs sm:text-sm"
                   >
                     Create your first fee structure
                   </button>
-                  <span className="text-gray-400">|</span>
+                  <span className="hidden xs:inline text-gray-400">|</span>
                   <button
                     onClick={showAutoBillingModal}
-                    className="text-amber-600 hover:text-amber-800 font-medium"
+                    className="text-amber-600 hover:text-amber-800 font-medium text-xs sm:text-sm"
                   >
                     Start auto-billing
                   </button>
@@ -2026,28 +2099,10 @@ const FeeStructureManager = () => {
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead>
-                  <tr className="bg-gray-50">
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Grade
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Term
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Total Fee
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Status
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
+            <>
+              {/* Mobile: Card View */}
+              <div className="block sm:hidden">
+                <div className="grid grid-cols-1 gap-3">
                   {state.feeStructures.map((structure) => {
                     const total = (structure.tuitionFee || 0) +
                                  (structure.basicFee || 0) +
@@ -2061,113 +2116,170 @@ const FeeStructureManager = () => {
                                  (structure.bookFee || 0) +
                                  (structure.otherFees || 0);
                     return (
-                      <motion.tr
+                      <FeeStructureCard
                         key={structure.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="hover:bg-gray-50 transition-colors"
-                      >
-                        <td className="px-6 py-4">
-                          <div className="flex items-center">
-                            <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
-                              <span className="font-bold text-indigo-600">
-                                {structure.grade?.replace('Grade ', 'G')}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="font-semibold text-gray-900">{structure.grade}</span>
-                              {selectedGrade && extractGradeNumber(selectedGrade) === extractGradeNumber(structure.grade) && (
-                                <div className="text-xs text-green-600 mt-1">
-                                  Matches: {selectedGrade}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="text-sm">
-                            <div className="font-medium text-gray-900">
-                              {getTermName(structure.academicTerm?.id || structure.termId)}
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="text-2xl font-bold text-indigo-600">
-                            KES {total.toLocaleString()}
-                          </div>
-                          <div className="text-xs text-gray-500 mt-1">
-                            {structure.isActive ? 'Active fee structure' : 'Inactive'}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm font-semibold ${
-                            structure.isActive
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-gray-100 text-gray-800'
-                          }`}>
-                            {structure.isActive ? (
-                              <>
-                                <CheckCircle className="w-3.5 h-3.5 mr-1.5" />
-                                Active
-                              </>
-                            ) : (
-                              <>
-                                <AlertTriangle className="w-3.5 h-3.5 mr-1.5" />
-                                Inactive
-                              </>
-                            )}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="flex space-x-2">
-                            {(isAdmin || isAccountant || hasRole('ADMIN') || hasRole('ACCOUNTANT')) && (
-                              <>
-                                <motion.button
-                                  whileHover={{ scale: 1.05 }}
-                                  whileTap={{ scale: 0.95 }}
-                                  onClick={() => showFeeStructureForm(structure)}
-                                  className="text-indigo-600 hover:text-indigo-800 text-sm font-medium flex items-center px-3 py-2 hover:bg-indigo-50 rounded-lg transition-colors"
-                                >
-                                  <Edit2 className="w-4 h-4 mr-1.5" />
-                                  Edit
-                                </motion.button>
-                                <motion.button
-                                  whileHover={{ scale: 1.05 }}
-                                  whileTap={{ scale: 0.95 }}
-                                  onClick={() => {
-                                    setAutoBillingState({
-                                      selectedGrade: structure.grade,
-                                      selectedTermId: structure.academicTerm?.id || structure.termId || selectedTerm
-                                    });
-                                    showAutoBillingModal();
-                                  }}
-                                  className="text-amber-600 hover:text-amber-800 text-sm font-medium flex items-center px-3 py-2 hover:bg-amber-50 rounded-lg transition-colors"
-                                >
-                                  <Zap className="w-4 h-4 mr-1.5" />
-                                  Bill Grade
-                                </motion.button>
-                              </>
-                            )}
-                            {isAdmin && hasRole('ADMIN') && (
-                              <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={() => handleDelete(structure.id)}
-                                disabled={state.loadingStates.deletingStructure}
-                                className="text-red-600 hover:text-red-800 text-sm font-medium flex items-center px-3 py-2 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-                              >
-                                <Trash2 className="w-4 h-4 mr-1.5" />
-                                {state.loadingStates.deletingStructure ? 'Deleting...' : 'Delete'}
-                              </motion.button>
-                            )}
-                          </div>
-                        </td>
-                      </motion.tr>
+                        structure={structure}
+                        termName={getTermName(structure.academicTerm?.id || structure.termId)}
+                        total={total}
+                        isAdmin={isAdmin}
+                        isAccountant={isAccountant}
+                        hasRole={hasRole}
+                        selectedGrade={selectedGrade}
+                        onEdit={() => showFeeStructureForm(structure)}
+                        onDelete={handleDelete}
+                        onBillGrade={() => {
+                          setAutoBillingState({
+                            selectedGrade: structure.grade,
+                            selectedTermId: structure.academicTerm?.id || structure.termId || selectedTerm
+                          });
+                          showAutoBillingModal();
+                        }}
+                      />
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+                </div>
+              </div>
+
+              {/* Desktop: Table View - Full width */}
+              <div className="hidden sm:block">
+                <div className="overflow-x-auto">
+                  <table className="w-full divide-y divide-gray-200">
+                    <thead>
+                      <tr className="bg-gray-50">
+                        <th className="px-4 md:px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                          Grade
+                        </th>
+                        <th className="px-4 md:px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                          Term
+                        </th>
+                        <th className="px-4 md:px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                          Total Fee
+                        </th>
+                        <th className="px-4 md:px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                          Status
+                        </th>
+                        <th className="px-4 md:px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {state.feeStructures.map((structure) => {
+                        const total = (structure.tuitionFee || 0) +
+                                     (structure.basicFee || 0) +
+                                     (structure.examinationFee || 0) +
+                                     (structure.transportFee || 0) +
+                                     (structure.libraryFee || 0) +
+                                     (structure.sportsFee || 0) +
+                                     (structure.activityFee || 0) +
+                                     (structure.hostelFee || 0) +
+                                     (structure.uniformFee || 0) +
+                                     (structure.bookFee || 0) +
+                                     (structure.otherFees || 0);
+                        return (
+                          <motion.tr
+                            key={structure.id}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="hover:bg-gray-50 transition-colors"
+                          >
+                            <td className="px-4 md:px-6 py-3 md:py-4">
+                              <div className="flex items-center">
+                                <div className="w-8 h-8 md:w-10 md:h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-3 shrink-0">
+                                  <span className="font-bold text-indigo-600 text-xs md:text-sm">
+                                    {structure.grade?.replace('Grade ', 'G')}
+                                  </span>
+                                </div>
+                                <div>
+                                  <span className="text-sm font-semibold text-gray-900">{structure.grade}</span>
+                                  {selectedGrade && extractGradeNumber(selectedGrade) === extractGradeNumber(structure.grade) && (
+                                    <div className="text-[10px] text-green-600 mt-0.5">
+                                      Matches: {selectedGrade}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-4 md:px-6 py-3 md:py-4">
+                              <div className="text-xs">
+                                <div className="font-medium text-gray-900">
+                                  {getTermName(structure.academicTerm?.id || structure.termId)}
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-4 md:px-6 py-3 md:py-4">
+                              <div className="text-base md:text-lg font-bold text-indigo-600">
+                                KES {total.toLocaleString()}
+                              </div>
+                              <div className="text-[10px] text-gray-500 mt-0.5">
+                                {structure.isActive ? 'Active' : 'Inactive'}
+                              </div>
+                            </td>
+                            <td className="px-4 md:px-6 py-3 md:py-4">
+                              <span className={`inline-flex items-center px-2 py-1 rounded-full text-[10px] font-semibold ${
+                                structure.isActive
+                                  ? 'bg-green-100 text-green-800'
+                                  : 'bg-gray-100 text-gray-800'
+                              }`}>
+                                {structure.isActive ? (
+                                  <>
+                                    <CheckCircle className="w-3 h-3 mr-1" />
+                                    Active
+                                  </>
+                                ) : (
+                                  <>
+                                    <AlertTriangle className="w-3 h-3 mr-1" />
+                                    Inactive
+                                  </>
+                                )}
+                              </span>
+                            </td>
+                            <td className="px-4 md:px-6 py-3 md:py-4">
+                              <div className="flex gap-2">
+                                {canManage && (
+                                  <>
+                                    <button
+                                      onClick={() => showFeeStructureForm(structure)}
+                                      className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                                      title="Edit"
+                                    >
+                                      <Edit2 className="w-4 h-4" />
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        setAutoBillingState({
+                                          selectedGrade: structure.grade,
+                                          selectedTermId: structure.academicTerm?.id || structure.termId || selectedTerm
+                                        });
+                                        showAutoBillingModal();
+                                      }}
+                                      className="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                                      title="Bill Grade"
+                                    >
+                                      <Zap className="w-4 h-4" />
+                                    </button>
+                                  </>
+                                )}
+                                {isAdminOnly && (
+                                  <button
+                                    onClick={() => handleDelete(structure.id)}
+                                    disabled={state.loadingStates.deletingStructure}
+                                    className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
+                                    title="Delete"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </motion.tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
           )}
         </div>
       </div>
